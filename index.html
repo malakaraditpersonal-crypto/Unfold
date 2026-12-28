@@ -39,7 +39,6 @@ dialog[open]{display:flex;flex-direction:column;animation:open .55s cubic-bezier
 .page{width:100%;max-width:760px;margin:auto;padding:0 24px}
 header.page{margin-top:0;margin-bottom:0;padding-top:14px}
 #big{font:400 34px/1.2 var(--serif);margin:18px 0 0}
-#ft{width:100%;background:none;padding:14px 0 6px;font:400 24px var(--serif);border-radius:0;outline:0}
 #fb{flex:1;min-height:0;display:block;resize:none;border:0;outline:0;color:var(--ink);font:19px/36px var(--serif);padding-top:0;padding-bottom:36px;background:repeating-linear-gradient(transparent 0 35px,var(--line) 35px 36px) local content-box;caret-color:var(--green)}
 footer.page{margin-bottom:0;padding-top:10px;padding-bottom:12px;font-size:13px}
 #lock{position:fixed;inset:0;background:var(--bg);z-index:9;display:grid;place-content:center;gap:12px;text-align:center}
@@ -55,7 +54,7 @@ nav{background:var(--card);box-shadow:0 8px 30px #0003}nav button{position:relat
 .item{transition:padding .25s,background .25s}.item:hover{background:var(--card);padding-left:14px;border-radius:14px}
 .in>*{animation:up .45s cubic-bezier(.2,.8,.2,1) both}.in>:nth-child(2){animation-delay:.03s}.in>:nth-child(3){animation-delay:.06s}.in>:nth-child(4){animation-delay:.09s}.in>:nth-child(n+5){animation-delay:.12s}
 #dots i{background:var(--line)}#dots i.w{background:var(--green)}.cal .w{color:#111}
-#ft,#fb{font-family:var(--wf)}#fb{font-size:var(--fs);line-height:var(--lh);background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),var(--line) 0 var(--lh)) local content-box}
+#fb{font-family:var(--wf);font-size:var(--fs);line-height:var(--lh);background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),var(--line) 0 var(--lh)) local content-box}
 [data-paper=dots] #fb{background:radial-gradient(circle,var(--mute) 1px,transparent 1.6px) local content-box 0 calc(var(--lh)/2)/24px var(--lh)}
 [data-paper=blank] #fb{background:none}
 dialog[open].out{animation:leave .28s ease-in forwards}@keyframes leave{to{opacity:0;transform:translateY(40px) scale(.97)}}
@@ -95,7 +94,6 @@ nav{border-color:var(--line);background:var(--card);bottom:8px}
 <header class="page">
  <div class="row"><button id="close">‹ Done</button><span class="g"></span><button id="fav" aria-label="Favourite">☆</button><button id="del">Delete</button></div>
  <p id="big"></p><div class="row"><span class="m g" id="time"></span></div>
- <input id="ft" placeholder="Give this page a title" aria-label="Title" autocomplete="off">
 </header>
 <textarea id="fb" class="page" placeholder="Dear diary…" aria-label="Your writing"></textarea>
 <footer class="page row m"><span class="g" id="wc"></span><span id="status"></span></footer>
@@ -142,7 +140,7 @@ function playSound(kind){
 }
 document.addEventListener('keydown',e=>{
  if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
- if(e.target.matches('#fb,#ft')&&(e.key.length===1||e.key==='Backspace'||e.key==='Enter'))playSound('key');
+ if(e.target.matches('#fb')&&(e.key.length===1||e.key==='Backspace'||e.key==='Enter'))playSound('key');
 },true);
 document.addEventListener('click',e=>{
  const button=e.target.closest('button');
@@ -158,10 +156,10 @@ const tagsOf=e=>[...new Set([...(e.tags||[]),...[...e.body.matchAll(/#([\p{L}\p{
 const sorted=l=>[...l].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
 function toast(t,undo){const e=$('#toast');($('#ed').open?$('#ed'):document.body).append(e);e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();hide()};e.append(b)}e.classList.toggle('show',!!undo);e.style.opacity=1;clearTimeout(timer);timer=setTimeout(hide,undo?6000:2200)}
 function hide(){const e=$('#toast');e.style.opacity=0;e.classList.remove('show')}
-const item=e=>`<button class="item" data-id="${+e.id}"><b>${+e.date.slice(8)}</b><span><span class="m">${esc(fmt(e.date,{weekday:'long',month:'long',year:'numeric'}))} ${e.fav?'★':''}</span><br>${esc(e.title||(e.body||'').trim().split('\n')[0].slice(0,60)||'Untitled')}<p>${esc(e.body)}</p></span></button>`;
+const item=e=>`<button class="item" data-id="${+e.id}"><b>${+e.date.slice(8)}</b><span><span class="m">${esc(fmt(e.date,{weekday:'long',month:'long',year:'numeric'}))} ${e.fav?'★':''}</span><br>${esc((e.body||'').trim().split('\n')[0].slice(0,60)||'Untitled')}<p>${esc(e.body)}</p></span></button>`;
 const list=(l,none)=>sorted(l).map(item).join('')||`<p class="m">${none}</p>`;
 const opt=(v,t,s)=>`<option value="${esc(v)}" ${v===s?'selected':''}>${esc(t)}</option>`;
-function results(){const q=f.q.toLowerCase();const l=sorted(entries.filter(e=>(!q||(e.title+' '+e.body+' '+tagsOf(e).join(' ')).toLowerCase().includes(q))&&(!f.tag||tagsOf(e).includes(f.tag))&&(!f.month||e.date.startsWith(f.month))&&(!f.fav||e.fav)));if(f.sort==='old')l.reverse();return `<p class="m">${l.length} ${l.length===1?'page':'pages'}</p>`+(l.map(item).join('')||'<p class="m">No pages match. Clear the filters to see everything.</p>')}
+function results(){const q=f.q.toLowerCase();const l=sorted(entries.filter(e=>(!q||((e.body||'')+' '+tagsOf(e).join(' ')).toLowerCase().includes(q))&&(!f.tag||tagsOf(e).includes(f.tag))&&(!f.month||e.date.startsWith(f.month))&&(!f.fav||e.fav)));if(f.sort==='old')l.reverse();return `<p class="m">${l.length} ${l.length===1?'page':'pages'}</p>`+(l.map(item).join('')||'<p class="m">No pages match. Clear the filters to see everything.</p>')}
 const VIEWS={
 Today(){const now=new Date(),t=iso(now),y=now.getFullYear(),done=new Set(entries.map(e=>e.date));let dots='',n=0,i=0;for(const d=new Date(y,0,1,12);d.getFullYear()===y;d.setDate(d.getDate()+1),i++){const k=iso(d);if(done.has(k))n++;dots+=`<i class="${done.has(k)?'w':''} ${k===t?'t':''}" style="animation-delay:${i*2}ms"></i>`}
 const h=now.getHours();return `<span class="m">${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}${S.name?', '+esc(S.name):''}. It’s ${fmt(t,{weekday:'long'})}.</span><h1>${fmt(t,{day:'numeric',month:'long'})}</h1><p class="m">${entries.reduce((s,e)=>s+words(e.body),0)} words written</p>${S.dots?`<h2>Your ${y}: ${n} ${n===1?'day':'days'} written</h2><div id="dots">${dots}</div>`:''}${S.memories?`<h2>On this day</h2>${list(entries.filter(e=>e.date.slice(5)===t.slice(5)&&e.date<t),'Pages from this date in earlier years appear here.')}`:''}<h2>Latest pages</h2>${list(sorted(entries).slice(0,3),'Nothing yet. Tap + and start writing.')}`},
@@ -177,9 +175,9 @@ return `<h1>Settings</h1><h2>Appearance</h2>${row('Theme',sel('mode',[['dark','D
 };
 function render(anim){const a=$('#app');a.className='';a.innerHTML=VIEWS[tab]();if(anim){void a.offsetWidth;a.className='in'}const n=$('#nav');if(!n.children.length)n.innerHTML='<span id="pill"></span>'+Object.keys(VIEWS).map(k=>`<button data-tab="${k}">${k}</button>`).join('');for(const b of n.querySelectorAll('button')){const on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on){$('#pill').style.width=b.offsetWidth+'px';$('#pill').style.translate=b.offsetLeft+'px'}}}
 function meta(){$('#wc').textContent=words($('#fb').value)+' words. Type #word to tag.';$('#fav').textContent=cur.fav?'★':'☆';$('#del').hidden=!entries.some(e=>e.id===cur.id)}
-function openPage(e,date){const now=new Date();cur=e?{...e}:{id:Date.now(),date:date||iso(now),time:date&&date!==iso(now)?'':now.toTimeString().slice(0,5),title:'',body:'',tags:[],fav:false};$('#big').textContent=fmt(cur.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#time').textContent=cur.time?'Started at '+cur.time:'';$('#ft').value=cur.title;$('#fb').value=cur.body;$('#status').textContent='Saves as you type';meta();$('#ed').showModal();$('#fb').focus();$('#fb').scrollTop=0}
-function save(){cur.title=$('#ft').value;cur.body=$('#fb').value;cur.updatedAt=Date.now();const rest=entries.filter(e=>e.id!==cur.id),next=cur.title.trim()||cur.body.trim()? [...rest,{...cur}]:rest;if(store('diary.entries',next)){entries=next;$('#status').textContent=cloudUser?'Saved locally · syncing':'Saved';meta();queueCloudSave(cur)}else $('#status').textContent='Not saved';meta()}
-$('#ft').oninput=$('#fb').oninput=()=>save();
+function openPage(e,date){const now=new Date();cur=e?{...e,title:''}:{id:Date.now(),date:date||iso(now),time:date&&date!==iso(now)?'':now.toTimeString().slice(0,5),title:'',body:'',tags:[],fav:false};$('#big').textContent=fmt(cur.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#time').textContent=cur.time?'Started at '+cur.time:'';$('#fb').value=cur.body;$('#status').textContent='Saves as you type';meta();$('#ed').showModal();$('#fb').focus();$('#fb').scrollTop=0}
+function save(){cur.title='';cur.body=$('#fb').value;cur.updatedAt=Date.now();const rest=entries.filter(e=>e.id!==cur.id),next=cur.body.trim()? [...rest,{...cur}]:rest;if(store('diary.entries',next)){entries=next;$('#status').textContent=cloudUser?'Saved locally · syncing':'Saved';meta();queueCloudSave(cur)}else $('#status').textContent='Not saved';meta()}
+$('#fb').oninput=()=>save();
 
 function cloudStatus(){if(!cloudCfg.url||!cloudCfg.key)return 'Cloud sync is not configured. Add the project URL and anon/publishable key, then create or sign in to an account.';if(cloudUser)return 'Connected as '+esc(cloudUser.email||cloudUser.id);return 'Cloud settings saved. Sign in or create a private account.'}
 function cloudReady(){if(!cloudCfg.url||!cloudCfg.key)return false;if(!window.supabase)return false;if(!supabaseClient)supabaseClient=window.supabase.createClient(cloudCfg.url,cloudCfg.key);return true}
@@ -203,7 +201,6 @@ async function cloudSync(){if(!cloudReady()||!cloudUser)return;cloudBusy=true;$(
 }catch(error){console.warn(error);toast('Cloud sync failed: '+(error.message||error))}
 finally{cloudBusy=false}}
 
-$('#ft').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#fb').focus()}};
 $('#fav').onclick=()=>{cur.fav=!cur.fav;save()};
 function leave(){const d=$('#ed');if(!S.motion)return d.close();d.classList.add('out');setTimeout(()=>{d.close();d.classList.remove('out')},270)}
 $('#close').onclick=leave;$('#ed').oncancel=e=>{e.preventDefault();leave()};
@@ -221,7 +218,7 @@ if(d.act==='fav'){f.fav=!f.fav;render()}
 if(d.act==='clear'){f=blank();render()}
 if(d.c){S.accent=d.c;store('diary.settings',S);apply();render()}
 if(d.act==='export')give(JSON.stringify(entries),'diary-backup-'+iso(new Date())+'.json');
-if(d.act==='text')give(sorted(entries).map(e=>e.date+'  '+e.title+'\n\n'+e.body).join('\n\n---\n\n'),'diary-'+iso(new Date())+'.txt');
+if(d.act==='text')give(sorted(entries).map(e=>e.date+'\n\n'+e.body).join('\n\n---\n\n'),'diary-'+iso(new Date())+'.txt');
 if(d.act==='wipe'){if(!entries.length)return toast('There are no pages to erase.');if(b.textContent!=='Tap again to erase')return b.textContent='Tap again to erase';const all=entries;if(store('diary.entries',[])){entries=[];cloudWipe(all);render();toast('All pages erased',()=>restore(all))}}
 if(d.act==='cloud-save'){const url=$('#cloud-url')?.value.trim().replace(/\/$/,''),key=$('#cloud-key')?.value.trim();if(!url||!key)return toast('Enter both the Supabase URL and key.');cloudCfg.url=url;cloudCfg.key=key;store('diary.cloud',cloudCfg);supabaseClient=null;cloudUser=null;initCloud();render();toast('Cloud settings saved')}
 if(d.act==='cloud-signin')cloudAuth('signin');
