@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unfold — Personal Journal</title>
+<meta name="theme-color" content="#172c29">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+<style>
+:root{--bg:#0e0e10;--card:#19191b;--line:#242428;--ink:#f2f2f3;--mute:#8b8b90;--green:#3fa66a;--serif:Georgia,"Times New Roman",serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:30px 20px 140px}
+h1{font:400 44px/1.1 var(--serif);margin:0}h2{font-size:16px;margin:32px 0 12px}.m{color:var(--mute)}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:0;border-radius:14px;padding:10px 14px;min-width:0}
+button{cursor:pointer;transition:transform .15s,background .2s}button:hover{background:#26262a}button:active{transform:scale(.94)}
+:focus-visible{outline:2px solid var(--mute);outline-offset:2px}
+.on,.on:hover,.pri,.pri:hover{background:var(--ink);color:#111}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.g{flex:1}
+.item{display:flex;gap:18px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:18px 4px}
+.item>b{font:400 30px/1 var(--serif);width:40px;text-align:center}.item>span{flex:1;min-width:0}
+.item p{margin:2px 0;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(11px,1fr));gap:5px}
+#dots i{aspect-ratio:1;border-radius:50%;background:var(--line);animation:pop .4s both}#dots i.w{background:var(--green)}#dots i.t{outline:2px solid var(--ink)}
+@keyframes pop{from{transform:scale(0)}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;margin-top:18px}.cal button{padding:0;aspect-ratio:1;border-radius:50%}.cal .w{background:var(--green)}.cal .t{outline:2px solid var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;margin:0 auto calc(14px + env(safe-area-inset-bottom,0px));width:max-content;display:flex;gap:2px;background:#19191bee;border:1px solid var(--line);border-radius:30px;padding:6px}
+nav button{background:none;border-radius:24px;color:var(--mute)}nav button.on{background:var(--line);color:var(--ink)}
+#fab{position:fixed;right:22px;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;font-size:30px;padding:0}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+dialog{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink)}
+dialog[open]{display:flex;flex-direction:column;animation:open .55s cubic-bezier(.3,.7,.2,1)}
+@keyframes open{from{clip-path:circle(30px at calc(100% - 52px) calc(100% - 122px))}to{clip-path:circle(150% at calc(100% - 52px) calc(100% - 122px))}}
+.page{width:100%;max-width:760px;margin:auto;padding:0 24px}
+header.page{margin-top:0;margin-bottom:0;padding-top:14px}
+#big{font:400 34px/1.2 var(--serif);margin:18px 0 0}
+#ft{width:100%;background:none;padding:14px 0 6px;font:400 24px var(--serif);border-radius:0;outline:0}
+#fb{flex:1;min-height:0;display:block;resize:none;border:0;outline:0;color:var(--ink);font:19px/36px var(--serif);padding-top:0;padding-bottom:36px;background:repeating-linear-gradient(transparent 0 35px,var(--line) 35px 36px) local content-box;caret-color:var(--green)}
+footer.page{margin-bottom:0;padding-top:10px;padding-bottom:12px;font-size:13px}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:9;display:grid;place-content:center;gap:12px;text-align:center}
+#toast{position:fixed;top:45%;left:50%;translate:-50%;background:var(--ink);color:#111;padding:9px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:10;width:max-content;max-width:90%}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--lh:36px;--fs:19px;--wf:var(--serif)}
+:root[data-mode=light]{--bg:#f7f7f8;--card:#fff;--line:#e3e3e7;--ink:#141416;--mute:#6c6c72;color-scheme:light}
+:root[data-mode=light] .pri,:root[data-mode=light] .on{color:#fff}
+body{transition:background .3s,color .3s}button:hover{background:var(--line)}.on:hover,.pri:hover{background:var(--ink);opacity:.88}
+nav{background:var(--card);box-shadow:0 8px 30px #0003}nav button{position:relative;z-index:1}nav button.on,nav button.on:hover{background:none;color:var(--ink);opacity:1}nav button:hover{background:none}
+#pill{position:absolute;top:6px;bottom:6px;left:0;border-radius:24px;background:var(--line);transition:translate .35s cubic-bezier(.3,1.3,.5,1),width .35s}
+#fab{box-shadow:0 8px 24px #0004;transition:rotate .3s,transform .15s}#fab:hover{rotate:90deg}
+.item{transition:padding .25s,background .25s}.item:hover{background:var(--card);padding-left:14px;border-radius:14px}
+.in>*{animation:up .45s cubic-bezier(.2,.8,.2,1) both}.in>:nth-child(2){animation-delay:.03s}.in>:nth-child(3){animation-delay:.06s}.in>:nth-child(4){animation-delay:.09s}.in>:nth-child(n+5){animation-delay:.12s}
+#dots i{background:var(--line)}#dots i.w{background:var(--green)}.cal .w{color:#111}
+#ft,#fb{font-family:var(--wf)}#fb{font-size:var(--fs);line-height:var(--lh);background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),var(--line) 0 var(--lh)) local content-box}
+[data-paper=dots] #fb{background:radial-gradient(circle,var(--mute) 1px,transparent 1.6px) local content-box 0 calc(var(--lh)/2)/24px var(--lh)}
+[data-paper=blank] #fb{background:none}
+dialog[open].out{animation:leave .28s ease-in forwards}@keyframes leave{to{opacity:0;transform:translateY(40px) scale(.97)}}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw{width:34px;height:34px;border-radius:50%;padding:0}.sw.sel{outline:2px solid var(--ink);outline-offset:2px}
+#toast button{padding:2px 10px;margin-left:10px}#toast.show{pointer-events:auto}
+:root[data-mode] nav button.on{color:var(--ink)}
+[data-still] *{animation:none!important;transition:none!important}
+#ed{overflow-y:auto}#fb{min-height:144px}
+#aw{background:var(--card);border-radius:18px;padding:12px;margin:8px 0}
+#pts{width:100%;display:block;resize:vertical;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+#aw button{background:var(--line)}#aw .pri{background:var(--ink)}button:disabled{opacity:.5;cursor:default}
+</style>
+
+<style>
+:root{--bg:#12221f;--card:#1b302b;--line:#30463f;--ink:#f5f0e5;--mute:#a9b9ae;--green:#9fcca8;--serif:Georgia,serif}
+body{background:radial-gradient(ellipse at 20% 0%,#263d34 0%,var(--bg) 55%);min-height:100vh}
+main{max-width:800px;padding:26px 28px 140px}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.brand img{width:42px;height:42px;border-radius:13px}.brand strong{font:500 25px Georgia,serif;letter-spacing:-1px}.brand small{display:block;color:var(--mute);font-size:11px;letter-spacing:1.8px;text-transform:uppercase}
+h1{font-size:clamp(42px,8vw,72px);letter-spacing:-.055em;margin:8px 0 12px}
+h2{font-weight:600;letter-spacing:.025em;color:var(--ink)}
+button,.pri{border-radius:14px}.pri,.pri:hover{background:#b9d9b6;color:#172c29}
+nav{border-color:var(--line);background:var(--card);bottom:8px}
+#fab{background:#b9d9b6;color:#172c29}
+#splash{position:fixed;inset:0;z-index:100;background:#172c29;display:grid;place-content:center;text-align:center;gap:12px;color:#f5f0e5;transition:opacity .35s}
+#splash img{width:90px;height:90px;margin:auto;border-radius:24px;box-shadow:0 12px 50px #0003}
+#splash strong{font:42px Georgia,serif;letter-spacing:-2px}#splash span{color:#b9d9b6;letter-spacing:2px;font-size:11px;text-transform:uppercase}
+#splash.done{opacity:0;pointer-events:none}
+:root[data-mode=light] body{background:var(--bg)}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><img src="./icons/mark.svg" alt=""><strong>Unfold</strong><span>Personal journal</span></div>
+<main><div class="brand"><img src="./icons/mark.svg" alt=""><div><strong>Unfold</strong><small>Personal journal</small></div></div><div id="app"></div></main>
+<button id="fab" class="pri" aria-label="Write a new page">+</button>
+<nav id="nav"></nav>
+<dialog id="ed" aria-label="Diary page">
+<header class="page">
+ <div class="row"><button id="close">‹ Done</button><span class="g"></span><button id="fav" aria-label="Favourite">☆</button><button id="del">Delete</button></div>
+ <p id="big"></p><div class="row"><span class="m g" id="time"></span><button id="awb" aria-expanded="false" aria-controls="aw">✨ Autowrite</button></div>
+ <div id="aw" hidden>
+  <textarea id="pts" rows="4" aria-label="Main points" placeholder="Main points, one per line&#10;woke up late&#10;tea with Mum&#10;finished my project, felt proud"></textarea>
+  <div class="row"><button id="go" class="pri">Write my diary</button><button id="stop" hidden>Stop</button><button id="undo" hidden>Undo</button></div>
+  <div class="m" id="awmsg" role="status"></div>
+ </div>
+ <input id="ft" placeholder="Give this page a title" aria-label="Title" autocomplete="off">
+</header>
+<textarea id="fb" class="page" placeholder="Dear diary…" aria-label="Your writing"></textarea>
+<footer class="page row m"><span class="g" id="wc"></span><span id="status"></span></footer>
+</dialog>
+<div id="lock" hidden><h2>Diary locked</h2><input id="pin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN"><button id="unlock" class="pri">Unlock</button></div>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{toast('Could not save. Storage is full or blocked.');return false}};
+let entries=load('diary.entries',[]),pin=load('diary.pin',null),tab='Today',cur,month=new Date(),downloads=null,timer;
+const blank=()=>({q:'',tag:'',month:'',fav:false,sort:'new'});let f=blank();
+const DEF={name:'',mode:'dark',accent:'#3fa66a',font:'serif',size:'19',paper:'lines',dots:true,memories:true,motion:true,monday:false,autolock:false,autowrite:true,tone:'natural',length:'medium'};
+let S={...DEF,...load('diary.settings',{})};
+const sys=matchMedia('(prefers-color-scheme: light)');
+function apply(){const r=document.documentElement;r.dataset.mode=S.mode==='auto'?(sys.matches?'light':'dark'):S.mode;r.dataset.paper=S.paper;r.toggleAttribute('data-still',!S.motion);r.style.setProperty('--green',S.accent);r.style.setProperty('--fs',S.size+'px');r.style.setProperty('--lh',Math.round(S.size*1.9)+'px');r.style.setProperty('--wf',{serif:'Georgia,serif',sans:'"Segoe UI",system-ui,sans-serif',mono:'Consolas,monospace'}[S.font])}
+sys.onchange=apply;apply();
+const old=load('diary.draft',null);
+if(old&&(old.body||old.title)&&!entries.some(e=>e.id===old.id)){entries.push(old);if(store('diary.entries',entries))localStorage.removeItem('diary.draft')}
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const fmt=(s,o)=>new Date(s+'T00:00').toLocaleDateString('en-GB',o);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const words=s=>(s.trim().match(/\S+/g)||[]).length;
+const tagsOf=e=>[...new Set([...(e.tags||[]),...[...e.body.matchAll(/#([\p{L}\p{M}\p{N}_]+)/gu)].map(m=>m[1].toLowerCase())])];
+const sorted=l=>[...l].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+function toast(t,undo){const e=$('#toast');($('#ed').open?$('#ed'):document.body).append(e);e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();hide()};e.append(b)}e.classList.toggle('show',!!undo);e.style.opacity=1;clearTimeout(timer);timer=setTimeout(hide,undo?6000:2200)}
+function hide(){const e=$('#toast');e.style.opacity=0;e.classList.remove('show')}
+const item=e=>`<button class="item" data-id="${+e.id}"><b>${+e.date.slice(8)}</b><span><span class="m">${esc(fmt(e.date,{weekday:'long',month:'long',year:'numeric'}))} ${e.fav?'★':''}</span><br>${esc(e.title||(e.body||e.points||'').trim().split('\n')[0].slice(0,60)||'Untitled')}<p>${esc(e.body||e.points)}</p></span></button>`;
+const list=(l,none)=>sorted(l).map(item).join('')||`<p class="m">${none}</p>`;
+const opt=(v,t,s)=>`<option value="${esc(v)}" ${v===s?'selected':''}>${esc(t)}</option>`;
+function results(){const q=f.q.toLowerCase();const l=sorted(entries.filter(e=>(!q||(e.title+' '+e.body+' '+tagsOf(e).join(' ')).toLowerCase().includes(q))&&(!f.tag||tagsOf(e).includes(f.tag))&&(!f.month||e.date.startsWith(f.month))&&(!f.fav||e.fav)));if(f.sort==='old')l.reverse();return `<p class="m">${l.length} ${l.length===1?'page':'pages'}</p>`+(l.map(item).join('')||'<p class="m">No pages match. Clear the filters to see everything.</p>')}
+const VIEWS={
+Today(){const now=new Date(),t=iso(now),y=now.getFullYear(),done=new Set(entries.map(e=>e.date));let dots='',n=0,i=0;for(const d=new Date(y,0,1,12);d.getFullYear()===y;d.setDate(d.getDate()+1),i++){const k=iso(d);if(done.has(k))n++;dots+=`<i class="${done.has(k)?'w':''} ${k===t?'t':''}" style="animation-delay:${i*2}ms"></i>`}
+const h=now.getHours();return `<span class="m">${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}${S.name?', '+esc(S.name):''}. It’s ${fmt(t,{weekday:'long'})}.</span><h1>${fmt(t,{day:'numeric',month:'long'})}</h1><p class="m">${entries.reduce((s,e)=>s+words(e.body),0)} words written</p>${S.dots?`<h2>Your ${y}: ${n} ${n===1?'day':'days'} written</h2><div id="dots">${dots}</div>`:''}${S.memories?`<h2>On this day</h2>${list(entries.filter(e=>e.date.slice(5)===t.slice(5)&&e.date<t),'Pages from this date in earlier years appear here.')}`:''}<h2>Latest pages</h2>${list(sorted(entries).slice(0,3),'Nothing yet. Tap + and start writing.')}`},
+Pages(){const tags=[...new Set(entries.flatMap(tagsOf))].sort(),months=[...new Set(entries.map(e=>e.date.slice(0,7)))].sort().reverse();return `<h1>Pages</h1><input data-f="q" type="search" placeholder="Search your writing" aria-label="Search" value="${esc(f.q)}" style="width:100%;margin:20px 0 8px"><div class="row"><select data-f="month" class="g" aria-label="Month">${opt('','Any month',f.month)}${months.map(m=>opt(m,fmt(m+'-01',{month:'long',year:'numeric'}),f.month)).join('')}</select><select data-f="tag" class="g" aria-label="Tag">${opt('','Any #tag',f.tag)}${tags.map(x=>opt(x,'#'+x,f.tag)).join('')}</select><select data-f="sort" class="g" aria-label="Order">${opt('new','Newest first',f.sort)}${opt('old','Oldest first',f.sort)}</select></div><div class="row" style="margin-top:8px"><button data-act="fav" class="${f.fav?'on':''}">★ Favourites</button><button data-act="clear">Clear filters</button></div><div id="res">${results()}</div>`},
+Calendar(){const y=month.getFullYear(),m=month.getMonth(),t=iso(new Date());let c=[...(S.monday?'MTWTFSS':'SMTWTFS')].map(d=>`<span class="m">${d}</span>`).join('')+'<span></span>'.repeat((new Date(y,m,1).getDay()+(S.monday?6:0))%7);for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=iso(new Date(y,m,d,12));c+=`<button data-day="${k}" class="${entries.some(e=>e.date===k)?'w':''} ${k===t?'t':''}" ${k>t?'disabled style="opacity:.3"':''} aria-label="${fmt(k,{day:'numeric',month:'long'})}">${d}</button>`}return `<div class="row"><button data-mo="-1" aria-label="Previous month">‹</button><h2 class="g" style="text-align:center;margin:0">${month.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h2><button data-mo="1" aria-label="Next month">›</button></div><div class="cal">${c}</div>`},
+Settings(){const row=(t,c)=>`<div class="set"><span>${t}</span>${c}</div>`,sel=(k,o)=>`<select data-s="${k}" aria-label="${k}">${o.map(([v,t])=>opt(v,t,S[k])).join('')}</select>`,tick=(k,t)=>row(t,`<input type="checkbox" data-s="${k}" aria-label="${t}" ${S[k]?'checked':''}>`);
+return `<h1>Settings</h1><h2>Appearance</h2>${row('Theme',sel('mode',[['dark','Dark'],['light','Light'],['auto','Match device']]))}${row('Accent colour',`<span class="row">${['#3fa66a','#4c8dff','#a47cf3','#e8739b','#e0a63a'].map((c,i)=>`<button class="sw ${S.accent===c?'sel':''}" data-c="${c}" style="background:${c}" aria-label="${['Green','Blue','Purple','Pink','Amber'][i]}"></button>`).join('')}</span>`)}${tick('motion','Animations')}
+<h2>Writing page</h2>${row('Font',sel('font',[['serif','Serif'],['sans','Sans'],['mono','Typewriter']]))}${row('Text size',sel('size',[['16','Small'],['19','Medium'],['23','Large']]))}${row('Paper',sel('paper',[['lines','Ruled'],['dots','Dotted'],['blank','Blank']]))}
+<h2>Autowrite</h2>${tick('autowrite','Write the diary from my main points')}${row('Writing style',sel('tone',[['natural','Natural'],['simple','Simple words'],['reflective','Thoughtful'],['cheerful','Cheerful']]))}${row('Entry length',sel('length',[['short','Short'],['medium','Medium'],['long','Long']]))}<p class="m">The local writer organizes your points, handles common English verb forms and removes duplicate lines. Style changes the wording and length changes paragraph spacing. No AI or internet is needed. Review drafts for accuracy.</p>
+<h2>Home and calendar</h2>${row('Your name',`<input data-s="name" value="${esc(S.name)}" aria-label="Your name" maxlength="30">`)}${tick('dots','Show year in dots')}${tick('memories','Show On this day')}${tick('monday','Week starts on Monday')}
+<h2>Privacy</h2><p class="m">The PIN keeps casual eyes out. It does not encrypt your writing.</p><div class="row"><input id="np" type="password" inputmode="numeric" placeholder="New PIN (4+ digits)" aria-label="New PIN" class="g"><button data-act="pin">Set PIN</button>${pin?'<button data-act="nopin">Remove PIN</button><button data-act="lock">Lock now</button>':''}</div>${pin?tick('autolock','Lock when I leave the tab'):''}
+<h2>Your data</h2><p class="m">Pages are saved in this browser only, so export a backup often.</p><div class="row"><button data-act="export">Export backup</button><button data-act="text">Export as text</button><button data-act="wipe">Erase all pages</button></div><p><label>Import backup <input type="file" id="imp" accept=".json"></label></p>`}
+};
+function render(anim){const a=$('#app');a.className='';a.innerHTML=VIEWS[tab]();if(anim){void a.offsetWidth;a.className='in'}const n=$('#nav');if(!n.children.length)n.innerHTML='<span id="pill"></span>'+Object.keys(VIEWS).map(k=>`<button data-tab="${k}">${k}</button>`).join('');for(const b of n.querySelectorAll('button')){const on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on){$('#pill').style.width=b.offsetWidth+'px';$('#pill').style.translate=b.offsetLeft+'px'}}}
+function meta(){$('#wc').textContent=words($('#fb').value)+' words. Type #word to tag.';$('#fav').textContent=cur.fav?'★':'☆';$('#del').hidden=!entries.some(e=>e.id===cur.id)}
+function openPage(e,date){const now=new Date();cur=e?{...e}:{id:Date.now(),date:date||iso(now),time:date&&date!==iso(now)?'':now.toTimeString().slice(0,5),title:'',body:'',tags:[],fav:false};resetAuto();$('#big').textContent=fmt(cur.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#time').textContent=cur.time?'Started at '+cur.time:'';$('#ft').value=cur.title;$('#fb').value=cur.body;$('#status').textContent='Saves as you type';meta();$('#ed').showModal();$('#fb').focus();$('#fb').scrollTop=0;if(S.autowrite&&(!e||(cur.points&&!cur.body))){showAuto(true);$('#pts').focus()}}
+function save(){cur.title=$('#ft').value;cur.body=$('#fb').value;const rest=entries.filter(e=>e.id!==cur.id),next=cur.title.trim()||cur.body.trim()||(cur.points||'').trim()?[...rest,{...cur}]:rest;if(store('diary.entries',next)){entries=next;$('#status').textContent='Saved'}else $('#status').textContent='Not saved';meta()}
+$('#ft').oninput=$('#fb').oninput=()=>{forgetUndo();save()};
+
+// Local, rule-based drafting. No remote services are used.
+let writing=null,before=null,autoTimer=null;
+const say=t=>$('#awmsg').textContent=t;
+function showAuto(on){$('#aw').hidden=!on;$('#awb').setAttribute('aria-expanded',on)}
+function busy(on){$('#go').disabled=$('#pts').readOnly=$('#ft').readOnly=$('#fb').readOnly=on;$('#stop').hidden=!on;$('#undo').hidden=on||!before}
+function forgetUndo(){clearTimeout(autoTimer);before=null;$('#undo').hidden=true;$('#go').textContent='Write my diary'}
+function resetAuto(){clearTimeout(autoTimer);$('#awb').hidden=!S.autowrite;$('#pts').value=cur.points||'';showAuto(false);say('');forgetUndo();busy(false)}
+function stopWriting(){clearTimeout(autoTimer);if(writing){writing=null;busy(false);say('Stopped.')}}
+function putBack(){if(before){$('#ft').value=before.title;$('#fb').value=before.body}}
+// Free writer: plain code that turns points into a diary entry on this device, with no AI
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const low=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const bare=p=>p.replace(/^\s*(?:[-*•]|\d+[.)](?=\s))\s*/,'').trim();
+const verbs={
+ go:'went',come:'came',eat:'ate',drink:'drank',have:'had',buy:'bought',make:'made',get:'got',see:'saw',meet:'met',wake:'woke',take:'took',feel:'felt',find:'found',leave:'left',read:'read',write:'wrote',run:'ran',sleep:'slept',spend:'spent',give:'gave',tell:'told',think:'thought',sit:'sat',win:'won',lose:'lost',drive:'drove',ride:'rode',forget:'forgot',do:'did',hear:'heard',speak:'spoke',bring:'brought',teach:'taught',learn:'learned',visit:'visited',play:'played',study:'studied',finish:'finished',watch:'watched',walk:'walked',cook:'cooked',clean:'cleaned',call:'called',start:'started',attend:'attended',help:'helped',complete:'completed',work:'worked',talk:'talked',listen:'listened',try:'tried',decide:'decided',enjoy:'enjoyed',stay:'stayed',miss:'missed',visit:'visited',exercise:'exercised',relax:'relaxed',cook:'cooked',plan:'planned',travel:'traveled',shop:'shopped',practice:'practiced',arrive:'arrived',return:'returned'
+};
+const past=new Set(Object.values(verbs).concat(['came','went','got','felt','was','were','spent','thought','told','gave','won','lost','rode','drove','forgot','slept','ran','wrote','ate','drank','saw','met','took','made','had','did','woke','learnt','spoke','brought','heard','taught']));
+const feelings=/^(very |really |so |a bit |a little |quite )?(tired|happy|sad|excited|bored|proud|stressed|nervous|calm|angry|relaxed|exhausted|worried|glad|sleepy|lonely|grateful|anxious|disappointed|overwhelmed|good|bad|better|worse|energized|upset|frustrated|thankful)\b/i;
+function phrase(s){
+ const l=low(s),w=l.match(/^[a-z]+/)?.[0]||'',tail=s.slice(w.length);
+ if(/^(i\b|i['’]|my\b|we\b|he\b|she\b|they\b|it\b|the\b|there\b|today\b|this\b|our\b)/i.test(s))return s.replace(/^i\b/,'I').replace(/^i(['’])/i,'I$1');
+ if(/^(not|never)\s+/i.test(s))return 'I '+l;
+ if(feelings.test(s))return 'I felt '+l;
+ if(past.has(w))return 'I '+l;
+ if(Object.hasOwn(verbs,w))return 'I '+verbs[w]+tail;
+ if(/^(waking|going|eating|drinking|meeting|working|studying|walking|running|playing|watching|reading|writing|cooking|talking|listening|shopping|traveling|travelling|relaxing|exercising)\b/i.test(s)){
+  const base={waking:'woke',going:'went',eating:'ate',drinking:'drank',meeting:'met',working:'worked',studying:'studied',walking:'walked',running:'ran',playing:'played',watching:'watched',reading:'read',writing:'wrote',cooking:'cooked',talking:'talked',listening:'listened',shopping:'shopped',traveling:'traveled',travelling:'travelled',relaxing:'relaxed',exercising:'exercised'};
+  return 'I '+base[w]+tail;
+ }
+ if(/^(breakfast|lunch|dinner|tea|coffee|snacks?)($|\s)/i.test(s))return 'I had '+l;
+ if(/^(school|college|work|gym|market|office)$/i.test(s))return 'I went to '+(/^(gym|market|office)$/i.test(s)?'the ':'')+l;
+ if(/^(rainy|sunny|cold|hot|cloudy|windy)( day)?$/i.test(s))return 'The day was '+l.replace(/ day$/,'');
+ if(/^(a |an )?(good|bad|nice|long|busy|great|hard|quiet|boring|productive) day$/i.test(s))return 'It was '+(/^(a |an )/i.test(s)?'':'a ')+l;
+ return s;
+}
+function sentence(p){
+ let s=bare(p).replace(/\bi\b/g,'I');
+ if(!s)return '';
+ s=s.replace(/[.!?]+$/,'').trim();
+ // Join clear shorthand clauses while keeping their original order.
+ const parts=s.split(/\s*;\s*|,\s*(?=(?:felt|feeling|went|met|had|finished|started|was|then|tired|happy|proud|sad|excited)\b)/i);
+ let out=cap(phrase(parts[0]));
+ for(let i=1;i<parts.length;i++){
+  let next=phrase(parts[i]);
+  if(/^I felt /i.test(next))out+=', and '+low(next).replace(/^i\b/,'I');
+  else if(/^I (went|met|had|finished|started|was)\b/i.test(next))out+=', and '+next;
+  else out+='; '+next;
+ }
+ return out+(/[.!?।…]["')]*$/.test(out)?'':/\p{Script=Devanagari}/u.test(out)?'।':'.');
+}
+function makeTitle(points){
+ const first=bare(points.split('\n')[0]).replace(/#[\p{L}\p{N}_]+/gu,'').trim().replace(/[.!?,;]+$/,'');
+ const clean=first.replace(/^(i\s+)?(went to|go to|visited|finished|completed|met|had|felt|woke up)\s+/i,'').trim();
+ if(!clean)return 'Diary entry';
+ return cap(clean.split(/[,;.!?]/)[0].split(/\s+/).slice(0,7).join(' ')).slice(0,55);
+}
+function writeHere(points,why){
+ const raw=points.split('\n').map(bare).filter(Boolean);
+ if(!raw.length){writing=null;forgetUndo();busy(false);return say('Write a few main points first.')}
+ const seen=new Set(),unique=raw.filter(x=>{const k=x.toLowerCase().replace(/[.!?,;]+$/,'');if(seen.has(k))return false;seen.add(k);return true});
+ const lines=unique.map(sentence);
+ // Vary paragraph pacing without adding events or feelings.
+ if(S.tone==='simple'){
+  for(let i=0;i<lines.length;i++)lines[i]=lines[i].replace(/, and I /g,'. I ');
+ }else if(S.tone==='reflective'&&lines.length>1){
+  const i=lines.findIndex((x,n)=>n>0&&/^I felt /i.test(x));
+  if(i>0)lines[i]='As I think back on it, '+low(lines[i]).replace(/^i /,'I ');
+ }else if(S.tone==='cheerful'){
+  for(let i=0;i<lines.length;i++)lines[i]=lines[i].replace(/^I felt (happy|excited|proud|glad|grateful)\b/i,'I was feeling $1');
+ }
+ const paras=[];
+ const group=S.length==='short'?5:S.length==='long'?2:3;
+ for(let i=0;i<lines.length;i+=group)paras.push(lines.slice(i,i+group).join(' '));
+ const day=fmt(cur.date,{weekday:'long'});
+ if(!before.title.trim())$('#ft').value=makeTitle(points);
+ const old=before.body.trimEnd();
+ const highlights=unique.map(x=>'• '+bare(x).replace(/[.!?]+$/,'')).join('\n');
+ $('#fb').value=(old?old+'\n\n':'')+'Main points\n'+highlights+'\n\nDiary entry\n'+paras.join('\n\n');
+ writing=null;busy(false);$('#go').textContent='Write again';save();
+ say('Bullet points and diary paragraphs saved locally. Review for accuracy.'+(raw.length>unique.length?' Repeated points were combined.':''));
+}
+function draftNow(){
+ clearTimeout(autoTimer);
+ const points=$('#pts').value.trim();
+ if(!points)return say('Write a few main points first.');
+ if(before)putBack();else before={title:$('#ft').value,body:$('#fb').value};
+ writeHere(points,'');
+}
+$('#awb').onclick=()=>{const on=$('#aw').hidden;showAuto(on);if(on)$('#pts').focus();else clearTimeout(autoTimer)};
+$('#pts').oninput=()=>{
+ cur.points=$('#pts').value;save();clearTimeout(autoTimer);
+ if(!cur.points.trim())return say('Add main points to draft your diary.');
+ say('Drafting after you pause typing…');
+ autoTimer=setTimeout(()=>{if($('#ed').open&&!$('#aw').hidden&&S.autowrite)draftNow()},1200);
+};
+$('#go').onclick=draftNow;
+$('#stop').onclick=stopWriting;
+$('#undo').onclick=()=>{putBack();forgetUndo();save();say('Undone.')};
+$('#ft').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#fb').focus()}};
+$('#fav').onclick=()=>{cur.fav=!cur.fav;save()};
+function leave(){const d=$('#ed');if(!S.motion)return d.close();d.classList.add('out');setTimeout(()=>{d.close();d.classList.remove('out')},270)}
+$('#close').onclick=leave;$('#ed').oncancel=e=>{e.preventDefault();leave()};
+$('#ed').onclose=()=>{stopWriting();render(1)};
+$('#del').onclick=()=>{stopWriting();const gone={...cur},next=entries.filter(e=>e.id!==gone.id);if(!store('diary.entries',next))return;entries=next;$('#ed').close();toast('Page deleted',()=>restore([gone]))};
+function restore(l){const next=[...new Map([...entries,...l].map(e=>[e.id,e])).values()];if(store('diary.entries',next)){entries=next;render()}}
+async function give(data,filename){if(downloads){try{await downloads.save({filename,data})}catch{toast('Export cancelled')}}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click()}}
+$('#fab').onclick=()=>openPage();
+$('#nav').onclick=e=>{const t=e.target.dataset.tab;if(t){tab=t;render(1);scrollTo(0,0)}};
+$('#app').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.id)openPage(entries.find(x=>x.id===+d.id));
+if(d.day){const l=sorted(entries.filter(x=>x.date===d.day));l.length?openPage(l[0]):openPage(null,d.day)}
+if(d.mo){month=new Date(month.getFullYear(),month.getMonth()+ +d.mo,1);render(1)}
+if(d.act==='fav'){f.fav=!f.fav;render()}
+if(d.act==='clear'){f=blank();render()}
+if(d.c){S.accent=d.c;store('diary.settings',S);apply();render()}
+if(d.act==='export')give(JSON.stringify(entries),'diary-backup-'+iso(new Date())+'.json');
+if(d.act==='text')give(sorted(entries).map(e=>e.date+'  '+e.title+'\n\n'+e.body).join('\n\n---\n\n'),'diary-'+iso(new Date())+'.txt');
+if(d.act==='wipe'){if(!entries.length)return toast('There are no pages to erase.');if(b.textContent!=='Tap again to erase')return b.textContent='Tap again to erase';const all=entries;if(store('diary.entries',[])){entries=[];render();toast('All pages erased',()=>restore(all))}}
+if(d.act==='pin'){const v=$('#np').value;if(!/^\d{4,}$/.test(v))return toast('Use at least 4 digits.');if(store('diary.pin',v)){pin=v;render();toast('PIN set')}}
+if(d.act==='nopin'){if(store('diary.pin',null)){pin=null;render();toast('PIN removed')}}
+if(d.act==='lock')lock()};
+$('#app').oninput=e=>{const k=e.target.dataset.f;if(k){f[k]=e.target.value;$('#res').innerHTML=results()}};
+$('#app').onchange=async e=>{const t=e.target,k=t.dataset.s;if(k){S[k]=t.type==='checkbox'?t.checked:t.value;store('diary.settings',S);apply();return}if(t.id!=='imp')return;try{const ok=JSON.parse(await e.target.files[0].text()).filter(x=>+x.id&&/^\d{4}-\d\d-\d\d$/.test(x.date)).map(x=>({...x,id:+x.id,title:String(x.title||''),body:String(x.body||''),points:String(x.points||''),tags:Array.isArray(x.tags)?x.tags.map(String):[],fav:!!x.fav}));const next=[...new Map([...entries,...ok].map(x=>[x.id,x])).values()];if(store('diary.entries',next)){entries=next;render(1);toast(ok.length+' pages imported')}}catch{toast('That is not a diary backup file.')}};
+function lock(){$('#lock').hidden=false;$('#app').inert=$('#nav').inert=$('#fab').inert=true}
+$('#unlock').onclick=()=>{if($('#pin').value!==pin)return toast('Wrong PIN');$('#pin').value='';$('#lock').hidden=true;$('#app').inert=$('#nav').inert=$('#fab').inert=false};
+$('#pin').onkeydown=e=>{if(e.key==='Enter')$('#unlock').click()};
+document.onvisibilitychange=()=>{if(document.hidden&&pin&&S.autolock){$('#ed').close();lock()}};
+render(1);if(pin)lock();
+
+</script>
+<script>
+window.addEventListener('load',()=>{
+ const splash=document.getElementById('splash');
+ setTimeout(()=>{splash.classList.add('done');setTimeout(()=>splash.remove(),400)},650);
+ if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
+});
+</script>
+</body>
+</html>
