@@ -4,114 +4,176 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Unfold — Personal Journal</title>
-<meta name="theme-color" content="#172c29">
+<meta name="theme-color" content="#10201c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root{--bg:#0e0e10;--card:#19191b;--line:#242428;--ink:#f2f2f3;--mute:#8b8b90;--green:#3fa66a;--serif:Georgia,"Times New Roman",serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#10201c;--card:#182c27;--raise:#223a32;--line:#2c453d;--ink:#f3eee2;--mute:#a3b6ac;--green:#3fa66a;--on:#07130e;--serif:Georgia,"Times New Roman",serif;--sans:"Segoe UI",system-ui,sans-serif;--lh:36px;--fs:19px;--wf:var(--serif);color-scheme:dark}
+:root[data-mode=light]{--bg:#edf0ea;--card:#fbfcf9;--raise:#e3e9df;--line:#d2dbcf;--ink:#17261f;--mute:#53645b;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
-main{max-width:640px;margin:auto;padding:30px 20px 140px}
-h1{font:400 44px/1.1 var(--serif);margin:0}h2{font-size:16px;margin:32px 0 12px}.m{color:var(--mute)}
-button,input,select{font:inherit;color:inherit;background:var(--card);border:0;border-radius:14px;padding:10px 14px;min-width:0}
-button{cursor:pointer;transition:transform .15s,background .2s}button:hover{background:#26262a}button:active{transform:scale(.94)}
-:focus-visible{outline:2px solid var(--mute);outline-offset:2px}
-.on,.on:hover,.pri,.pri:hover{background:var(--ink);color:#111}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);transition:background .25s,color .25s}
+main{max-width:720px;margin:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(170px + env(safe-area-inset-bottom,0px))}
+h1{font:400 clamp(40px,9vw,60px)/1.05 var(--serif);letter-spacing:-.03em;margin:4px 0 8px}
+h2{font:400 22px/1.3 var(--serif);margin:36px 0 12px}
+h3{font:400 17px/1.3 var(--serif);color:var(--mute);margin:24px 4px 8px}
+.m{color:var(--mute)}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0}
+button{cursor:pointer;transition:background .15s,transform .1s}button:hover{background:var(--raise)}button:active{transform:scale(.97)}button:disabled{cursor:default}
+input::placeholder,textarea::placeholder{color:var(--mute)}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.pri,.on,.pri:hover,.on:hover{background:var(--green);border-color:var(--green);color:var(--on);font-weight:600}.pri:hover{filter:brightness(1.08)}
+.danger{color:#e98b7e}:root[data-mode=light] .danger{color:#a8382a}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.g{flex:1}
-.item{display:flex;gap:18px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:18px 4px}
-.item>b{font:400 30px/1 var(--serif);width:40px;text-align:center}.item>span{flex:1;min-width:0}
-.item p{margin:2px 0;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(11px,1fr));gap:5px}
-#dots i{aspect-ratio:1;border-radius:50%;background:var(--line);animation:pop .4s both}#dots i.w{background:var(--green)}#dots i.t{outline:2px solid var(--ink)}
-@keyframes pop{from{transform:scale(0)}}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;margin-top:18px}.cal button{padding:0;aspect-ratio:1;border-radius:50%}.cal .w{background:var(--green)}.cal .t{outline:2px solid var(--ink)}
-nav{position:fixed;left:0;right:0;bottom:0;margin:0 auto calc(14px + env(safe-area-inset-bottom,0px));width:max-content;display:flex;gap:2px;background:#19191bee;border:1px solid var(--line);border-radius:30px;padding:6px}
-nav button{background:none;border-radius:24px;color:var(--mute)}nav button.on{background:var(--line);color:var(--ink)}
-#fab{position:fixed;right:22px;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;font-size:30px;padding:0}
-@keyframes up{from{opacity:0;transform:translateY(12px)}}
+
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:30px}
+.brand img{width:34px;height:34px;border-radius:9px}.brand strong{font:400 23px var(--serif)}
+#sync{margin-left:auto;font-size:12px;padding:5px 12px;border-radius:20px;color:var(--mute)}
+
+/* Today's page: a slip of ruled paper with a margin line */
+.slip{position:relative;display:flex;flex-direction:column;justify-content:flex-start;width:100%;text-align:left;margin:22px 0 10px;padding:14px 20px 14px 52px;border-radius:4px 16px 16px 4px;min-height:142px;font:18px/28px var(--serif);background:repeating-linear-gradient(transparent 0 27px,var(--line) 27px 28px) 0 14px/100% 112px no-repeat var(--card)}
+.slip::before{content:"";position:absolute;top:0;bottom:0;left:36px;width:1px;background:var(--green)}
+.slip strong{display:block;font-weight:400;font-size:22px}
+.slip span{max-width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute);overflow-wrap:anywhere}
+
+.year{display:grid;grid-template-columns:32px 1fr;gap:5px 6px;align-items:center;font-size:11px;color:var(--mute)}
+.year div{display:grid;grid-template-columns:repeat(31,1fr);gap:2px}
+.year i{aspect-ratio:1;border-radius:50%;background:var(--line)}.year i.f{opacity:.65}.year i.w{background:var(--green);opacity:1}.year i.t{outline:2px solid var(--ink);outline-offset:1px;opacity:1}
+
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.item{display:flex;gap:14px;width:100%;text-align:left;background:none;border:0;border-radius:0;padding:14px 16px}
+.item+.item{border-top:1px solid var(--line)}.item:active{transform:none}
+.day{display:flex;flex-direction:column;align-items:center;width:38px;flex:none}.day b{font:400 28px/1.1 var(--serif)}.day small{color:var(--mute)}
+.txt{display:block;flex:1;min-width:0}.txt>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txt strong{font:400 18px/1.5 var(--serif)}.txt span,.txt small{color:var(--mute)}.txt small{font-size:12px;margin-top:2px}
+.empty{color:var(--mute);border:1px dashed var(--line);border-radius:16px;padding:18px;margin:0}
+
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.filters select{padding:10px 4px;font-size:14px}
+
+.calhead{display:flex;align-items:center;gap:8px;margin:0 0 16px}.calhead h1{flex:1;font-size:30px;margin:0;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;max-width:460px;margin:0 auto}
+.cal button{padding:0;aspect-ratio:1;border-radius:50%;border-color:transparent;background:none}.cal button:hover{background:var(--raise)}
+.cal button.w{background:var(--green);color:var(--on);font-weight:600}.cal button.t{border:2px solid var(--ink)}.cal button:disabled{opacity:.3;background:none}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+.panel.pad{padding:16px}.panel input,.panel select,.panel button{background:var(--bg)}.panel button:hover{background:var(--raise)}
+.panel .pri,.panel .pri:hover{background:var(--green)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 0}.set+.set{border-top:1px solid var(--line)}
+input[type=checkbox]{appearance:none;width:46px;height:28px;border-radius:20px;padding:0;position:relative;cursor:pointer;flex:none}
+input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--mute);transition:translate .2s}
+.panel input[type=checkbox]:checked{background:var(--green);border-color:var(--green)}input[type=checkbox]:checked::after{translate:18px 0;background:var(--on)}
+.sw{width:30px;height:30px;border-radius:50%;padding:0;border:0}.sw.sel{outline:2px solid var(--ink);outline-offset:2px}
+details summary{cursor:pointer;color:var(--mute);margin-top:12px}
+.field{width:100%;margin-top:8px}
+
+nav{position:fixed;left:50%;translate:-50% 0;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px;box-shadow:0 10px 30px #0004}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--mute);font-size:11px;padding:7px 2px;border-radius:15px}
+nav button.on,nav button.on:hover{background:var(--raise);color:var(--ink)}
+nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#fab{position:fixed;right:max(20px,calc(50% - 430px));bottom:calc(96px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;font-size:30px;font-weight:400;padding:0;box-shadow:0 8px 24px #0005}
+
 dialog{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink)}
-dialog[open]{display:flex;flex-direction:column;animation:open .55s cubic-bezier(.3,.7,.2,1)}
-@keyframes open{from{clip-path:circle(30px at calc(100% - 52px) calc(100% - 122px))}to{clip-path:circle(150% at calc(100% - 52px) calc(100% - 122px))}}
-.page{width:100%;max-width:760px;margin:auto;padding:0 24px}
-header.page{margin-top:0;margin-bottom:0;padding-top:14px}
-#big{font:400 34px/1.2 var(--serif);margin:18px 0 0}
-#fb{flex:1;min-height:0;display:block;resize:none;border:0;outline:0;color:var(--ink);font:19px/36px var(--serif);padding-top:0;padding-bottom:36px;background:repeating-linear-gradient(transparent 0 35px,var(--line) 35px 36px) local content-box;caret-color:var(--green)}
-footer.page{margin-bottom:0;padding-top:10px;padding-bottom:12px;font-size:13px}
-#lock{position:fixed;inset:0;background:var(--bg);z-index:9;display:grid;place-content:center;gap:12px;text-align:center}
-#toast{position:fixed;top:45%;left:50%;translate:-50%;background:var(--ink);color:#111;padding:9px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:10;width:max-content;max-width:90%}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-:root{--lh:36px;--fs:19px;--wf:var(--serif)}
-:root[data-mode=light]{--bg:#f7f7f8;--card:#fff;--line:#e3e3e7;--ink:#141416;--mute:#6c6c72;color-scheme:light}
-:root[data-mode=light] .pri,:root[data-mode=light] .on{color:#fff}
-body{transition:background .3s,color .3s}button:hover{background:var(--line)}.on:hover,.pri:hover{background:var(--ink);opacity:.88}
-nav{background:var(--card);box-shadow:0 8px 30px #0003}nav button{position:relative;z-index:1}nav button.on,nav button.on:hover{background:none;color:var(--ink);opacity:1}nav button:hover{background:none}
-#pill{position:absolute;top:6px;bottom:6px;left:0;border-radius:24px;background:var(--line);transition:translate .35s cubic-bezier(.3,1.3,.5,1),width .35s}
-#fab{box-shadow:0 8px 24px #0004;transition:rotate .3s,transform .15s}#fab:hover{rotate:90deg}
-.item{transition:padding .25s,background .25s}.item:hover{background:var(--card);padding-left:14px;border-radius:14px}
-.in>*{animation:up .45s cubic-bezier(.2,.8,.2,1) both}.in>:nth-child(2){animation-delay:.03s}.in>:nth-child(3){animation-delay:.06s}.in>:nth-child(4){animation-delay:.09s}.in>:nth-child(n+5){animation-delay:.12s}
-#dots i{background:var(--line)}#dots i.w{background:var(--green)}.cal .w{color:#111}
-#fb{font-family:var(--wf);font-size:var(--fs);line-height:var(--lh);background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),var(--line) 0 var(--lh)) local content-box}
+dialog[open]{display:flex;flex-direction:column;overflow-y:auto;animation:rise .25s ease-out}
+dialog[open].out{animation:leave .2s ease-in forwards}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}@keyframes leave{to{opacity:0;transform:translateY(24px)}}
+.page{width:100%;max-width:720px;margin:0 auto;padding:0 22px}
+header.page{padding-top:12px}
+#big{font:400 clamp(26px,6vw,34px)/1.2 var(--serif);margin:22px 0 0}
+#ptitle{font:400 21px var(--serif);margin:6px 0 0}
+#fb{flex:1;min-height:144px;display:block;resize:none;border:0;outline:0;color:var(--ink);font-family:var(--wf);font-size:var(--fs);line-height:var(--lh);margin-top:14px;padding-top:0;padding-bottom:var(--lh);background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),var(--line) 0 var(--lh)) local content-box;caret-color:var(--green)}
 [data-paper=dots] #fb{background:radial-gradient(circle,var(--mute) 1px,transparent 1.6px) local content-box 0 calc(var(--lh)/2)/24px var(--lh)}
 [data-paper=blank] #fb{background:none}
-dialog[open].out{animation:leave .28s ease-in forwards}@keyframes leave{to{opacity:0;transform:translateY(40px) scale(.97)}}
-.set{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
-.sw{width:34px;height:34px;border-radius:50%;padding:0}.sw.sel{outline:2px solid var(--ink);outline-offset:2px}
-#toast button{padding:2px 10px;margin-left:10px}#toast.show{pointer-events:auto}
-:root[data-mode] nav button.on{color:var(--ink)}
-[data-still] *{animation:none!important;transition:none!important}
-#ed{overflow-y:auto}#fb{min-height:144px}
-</style>
+footer.page{padding-top:10px;padding-bottom:12px;font-size:13px}
 
-<style>
-:root{--bg:#12221f;--card:#1b302b;--line:#30463f;--ink:#f5f0e5;--mute:#a9b9ae;--green:#9fcca8;--serif:Georgia,serif}
-body{background:radial-gradient(ellipse at 20% 0%,#263d34 0%,var(--bg) 55%);min-height:100vh}
-main{max-width:800px;padding:26px 28px 140px}
-.brand{display:flex;align-items:center;gap:12px;padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--line)}
-.brand img{width:42px;height:42px;border-radius:13px}.brand strong{font:500 25px Georgia,serif;letter-spacing:-1px}.brand small{display:block;color:var(--mute);font-size:11px;letter-spacing:1.8px;text-transform:uppercase}
-h1{font-size:clamp(42px,8vw,72px);letter-spacing:-.055em;margin:8px 0 12px}
-h2{font-weight:600;letter-spacing:.025em;color:var(--ink)}
-button,.pri{border-radius:14px}.pri,.pri:hover{background:#b9d9b6;color:#172c29}
-nav{border-color:var(--line);background:var(--card);bottom:8px}
-#fab{background:#b9d9b6;color:#172c29}
-#splash{position:fixed;inset:0;z-index:100;background:#172c29;display:grid;place-content:center;text-align:center;gap:12px;color:#f5f0e5;transition:opacity .35s}
-#splash img{width:90px;height:90px;margin:auto;border-radius:24px;box-shadow:0 12px 50px #0003}
-#splash strong{font:42px Georgia,serif;letter-spacing:-2px}#splash span{color:#b9d9b6;letter-spacing:2px;font-size:11px;text-transform:uppercase}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:9;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center}
+#lock img{width:64px;border-radius:18px}#lock h2{margin:0}
+#toast{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom,0px));left:50%;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;width:max-content;max-width:calc(100% - 110px)}
+#toast button{padding:2px 10px;margin-left:10px;background:var(--bg);color:var(--ink)}#toast.show{pointer-events:auto}
+
+header.page .row button{padding:9px 12px}#mic svg{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.moods{display:flex;gap:6px;margin-top:12px}.moods button{font-size:20px;line-height:1.4;padding:3px 9px;border-radius:20px;filter:grayscale(1);opacity:.6}.moods button[aria-pressed=true]{filter:none;opacity:1;background:var(--raise);border-color:var(--green)}
+.notice{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;padding:12px 14px;border:1px solid var(--green);border-radius:14px}.notice span{flex:1 1 200px}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.totals b{display:block;font:400 30px/1.2 var(--serif)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:10px;border-bottom:1px solid var(--mute)}
+.bars span{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}.bars span:hover{background:var(--raise)}
+.bars i{width:100%;max-width:22px;background:var(--green);border-radius:4px 4px 0 0}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px}.ticks.each span{flex:1;text-align:center}
+.readout{min-height:24px;font-size:13px;margin-top:6px}
+.moodrow{display:grid;grid-template-columns:84px 1fr 28px;gap:10px;align-items:center;padding:3px 0}.moodrow i{display:block;height:10px;background:var(--green);border-radius:0 4px 4px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td{padding:4px 0;border-bottom:1px solid var(--line)}td+td{text-align:right}
+.set .txt{flex:1 1 180px}
+input[type=file]{max-width:100%}
+#print{display:none}
+@media print{
+ @page{margin:18mm}
+ body{background:#fff!important;color:#000!important;min-height:0}
+ body[data-print]>*:not(#print){display:none!important}
+ body[data-print] #print{display:block}
+ #print article{margin:0 0 30px}#print h2{margin:0 0 2px;break-after:avoid}#print h3{color:#000;margin:8px 0;break-after:avoid}
+ #print .pm{color:#555;margin:0 0 8px;font-size:10pt}#print .pb{white-space:pre-wrap;overflow-wrap:anywhere;font:12pt/1.6 Georgia,serif}
+}
+#splash{position:fixed;inset:0;z-index:100;background:#10201c;color:#f3eee2;display:grid;place-content:center;justify-items:center;gap:12px;transition:opacity .3s}
+#splash img{width:84px;height:84px;border-radius:22px}#splash strong{font:400 40px var(--serif)}
 #splash.done{opacity:0;pointer-events:none}
-:root[data-mode=light] body{background:var(--bg)}
-@media(prefers-reduced-motion:reduce){#splash{display:none}}
+[data-still] *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#splash{display:none}}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="./icons/mark.svg" alt=""><strong>Unfold</strong><span>Personal journal</span></div>
-<main><div class="brand"><img src="./icons/mark.svg" alt=""><div><strong>Unfold</strong><small>Personal journal</small></div></div><div id="app"></div></main>
+<div id="splash" aria-hidden="true"><img src="./icons/mark.svg" alt=""><strong>Unfold</strong></div>
+<main>
+ <div class="brand"><img src="./icons/mark.svg" alt=""><strong>Unfold</strong><button id="sync" hidden></button></div>
+ <div id="app"></div>
+</main>
 <button id="fab" class="pri" aria-label="Write a new page">+</button>
 <nav id="nav"></nav>
 <dialog id="ed" aria-label="Diary page">
-<header class="page">
- <div class="row"><button id="close">‹ Done</button><span class="g"></span><button id="fav" aria-label="Favourite">☆</button><button id="del">Delete</button></div>
- <p id="big"></p><div class="row"><span class="m g" id="time"></span></div>
-</header>
-<textarea id="fb" class="page" placeholder="Dear diary…" aria-label="Your writing"></textarea>
-<footer class="page row m"><span class="g" id="wc"></span><span id="status"></span></footer>
+ <header class="page">
+  <div class="row"><button id="close">‹ Done</button><span class="g"></span><button id="mic" aria-label="Start voice typing" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="fav" aria-label="Favourite">☆</button><button id="pr">Print</button><button id="del" class="danger">Delete</button></div>
+  <p id="big"></p><p id="ptitle" hidden></p><span class="m" id="time"></span>
+  <div class="moods" id="moods" role="group" aria-label="Mood"></div>
+ </header>
+ <textarea id="fb" class="page" placeholder="Dear diary…" aria-label="Your writing"></textarea>
+ <footer class="page row m"><span class="g" id="wc"></span><span id="status"></span></footer>
 </dialog>
-<div id="lock" hidden><h2>Diary locked</h2><input id="pin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN"><button id="unlock" class="pri">Unlock</button></div>
+<div id="lock" hidden><img src="./icons/mark.svg" alt=""><h2>Diary locked</h2><input id="pin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN"><button id="unlock" class="pri">Unlock</button></div>
 <div id="toast" role="status"></div>
+<div id="print"></div>
+
 <script>
+/* Optional: paste your Supabase details here once, so you don't type them on every device.
+   Use ONLY the publishable (or legacy "anon") key. Never the secret / service_role key. */
+const CLOUD_DEFAULT={url:'',key:''};
+
 const $=s=>document.querySelector(s);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{toast('Could not save. Storage is full or blocked.');return false}};
-let entries=load('diary.entries',[]),pin=load('diary.pin',null),tab='Today',cur,month=new Date(),downloads=null,timer,cloudTimer=null;
+
+/* Existing storage keys and page format are unchanged */
+let entries=load('diary.entries',[]),pin=load('diary.pin',null),tab='Today',cur,month=new Date(),timer;
 const blank=()=>({q:'',tag:'',month:'',fav:false,sort:'new'});let f=blank();
-const DEF={name:'',mode:'dark',accent:'#3fa66a',font:'serif',size:'19',paper:'lines',dots:true,memories:true,motion:true,monday:false,autolock:false,sounds:true};
+const DEF={name:'',mode:'dark',accent:'#3fa66a',font:'serif',size:'19',paper:'lines',dots:true,memories:true,motion:true,monday:false,autolock:false,sounds:true,remind:'30',voiceLang:''};
 let S={...DEF,...load('diary.settings',{})};
-const cloudCfg=load('diary.cloud',{});let supabaseClient=null,cloudUser=null,cloudBusy=false;
+
+/* New keys, used only by cloud sync */
+const savedCfg=load('diary.cloud',{});
+const cloudCfg={url:savedCfg.url||CLOUD_DEFAULT.url,key:savedCfg.key||CLOUD_DEFAULT.key};
+let deleted=load('diary.deleted',{});                       // pages deleted here, not yet sent
+let syncState=load('diary.syncState',{owner:'',seen:{}});   // last cloud version of each page
+let client=null,cloudUser=null,syncing=false,syncAgain=false,syncTimer=null,syncText='';
+const TABLE='journal_entries';
+
+const MOODS={1:['😞','Awful'],2:['🙁','Low'],3:['😐','Okay'],4:['🙂','Good'],5:['😄','Great']};
+const DAY=864e5,TRASH_DAYS=30;
+let trash=load('diary.trash',[]),showTrash=false,opened=null,rec=null;
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+
 const sys=matchMedia('(prefers-color-scheme: light)');
-function apply(){const r=document.documentElement;r.dataset.mode=S.mode==='auto'?(sys.matches?'light':'dark'):S.mode;r.dataset.paper=S.paper;r.toggleAttribute('data-still',!S.motion);r.style.setProperty('--green',S.accent);r.style.setProperty('--fs',S.size+'px');r.style.setProperty('--lh',Math.round(S.size*1.9)+'px');r.style.setProperty('--wf',{serif:'Georgia,serif',sans:'"Segoe UI",system-ui,sans-serif',mono:'Consolas,monospace'}[S.font])}
+function apply(){const r=document.documentElement;r.dataset.mode=S.mode==='auto'?(sys.matches?'light':'dark'):S.mode;r.dataset.paper=S.paper;r.toggleAttribute('data-still',!S.motion);r.style.setProperty('--green',S.accent);r.style.setProperty('--fs',S.size+'px');r.style.setProperty('--lh',Math.round(S.size*1.9)+'px');r.style.setProperty('--wf',{serif:'Georgia,serif',sans:'"Segoe UI",system-ui,sans-serif',mono:'Consolas,monospace'}[S.font]);document.querySelector('meta[name=theme-color]').content=r.dataset.mode==='light'?'#edf0ea':'#10201c'}
 sys.onchange=apply;apply();
+
 let audioContext=null,noiseBuffer=null;
 function playSound(kind){
  if(!S.sounds)return;
@@ -146,102 +208,415 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('button');
  if(button&&!button.disabled)playSound(button.id==='fab'?'open':'tap');
 },true);
+
 const old=load('diary.draft',null);
 if(old&&(old.body||old.title)&&!entries.some(e=>e.id===old.id)){entries.push(old);if(store('diary.entries',entries))localStorage.removeItem('diary.draft')}
+
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const fmt=(s,o)=>new Date(s+'T00:00').toLocaleDateString('en-GB',o);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const words=s=>(s.trim().match(/\S+/g)||[]).length;
-const tagsOf=e=>[...new Set([...(e.tags||[]),...[...e.body.matchAll(/#([\p{L}\p{M}\p{N}_]+)/gu)].map(m=>m[1].toLowerCase())])];
-const sorted=l=>[...l].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
-function toast(t,undo){const e=$('#toast');($('#ed').open?$('#ed'):document.body).append(e);e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();hide()};e.append(b)}e.classList.toggle('show',!!undo);e.style.opacity=1;clearTimeout(timer);timer=setTimeout(hide,undo?6000:2200)}
+const text=v=>String(v??'');
+const words=s=>(text(s).trim().match(/\S+/g)||[]).length;
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const tagsOf=e=>[...new Set([...(e.tags||[]),...[...text(e.body).matchAll(/#([\p{L}\p{M}\p{N}_]+)/gu)].map(m=>m[1].toLowerCase())])];
+const sorted=l=>[...l].sort((a,b)=>text(b.date).localeCompare(text(a.date))||b.id-a.id);
+
+function toast(t,undo){const e=$('#toast');($('#ed').open?$('#ed'):document.body).append(e);e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();hide()};e.append(b)}e.classList.toggle('show',!!undo);e.style.opacity=1;clearTimeout(timer);timer=setTimeout(hide,undo?6000:2600)}
 function hide(){const e=$('#toast');e.style.opacity=0;e.classList.remove('show')}
-const item=e=>`<button class="item" data-id="${+e.id}"><b>${+e.date.slice(8)}</b><span><span class="m">${esc(fmt(e.date,{weekday:'long',month:'long',year:'numeric'}))} ${e.fav?'★':''}</span><br>${esc((e.body||'').trim().split('\n')[0].slice(0,60)||'Untitled')}<p>${esc(e.body)}</p></span></button>`;
-const list=(l,none)=>sorted(l).map(item).join('')||`<p class="m">${none}</p>`;
+
+/* ---------- Trash and backup ---------- */
+const liveTrash=()=>{const ids=new Set(entries.map(e=>String(e.id)));return trash.filter(t=>Date.now()-t.trashedAt<TRASH_DAYS*DAY&&!ids.has(String(t.id)))};
+function setTrash(next){if(!store('diary.trash',next))return false;trash=next;return true}
+function addTrash(list,at){const ids=new Set(list.map(e=>String(e.id)));return setTrash([...list.map(e=>({...e,trashedAt:at||e.trashedAt||Date.now()})),...trash.filter(t=>!ids.has(String(t.id)))])}
+function untrash(ids){const gone=new Set(ids.map(String));if(trash.some(t=>gone.has(String(t.id))))setTrash(trash.filter(t=>!gone.has(String(t.id))))}
+function removeToTrash(list){
+ const ids=new Set(list.map(e=>e.id)),before=entries,next=entries.filter(e=>!ids.has(e.id));
+ if(!store('diary.entries',next))return false;
+ entries=next;
+ if(!addTrash(list,Date.now())){store('diary.entries',before);entries=before;return false}
+ return true}
+if(liveTrash().length!==trash.length)setTrash(liveTrash());
+
+function backupDue(){
+ const days=+S.remind,last=load('diary.lastBackup',0),now=Date.now();
+ if(!days||now<load('diary.snooze',0)||now-last<days*DAY)return false;
+ return entries.some(e=>stamp(e)>last)}
+function backupNotice(){
+ if(!backupDue())return '';
+ const last=load('diary.lastBackup',0);
+ return `<div class="notice"><span>${last?`Your last backup was ${plural(Math.floor((Date.now()-last)/DAY),'day')} ago.`:'You haven’t exported a backup yet.'}</span><button data-act="export" class="pri">Export backup</button><button data-act="snooze">Later</button></div>`}
+
+/* ---------- Print / PDF ---------- */
+function printPages(list){
+ if(!list.length)return toast('There is nothing to print.');
+ $('#print').innerHTML=sorted(list).reverse().map(e=>{
+  const about=[e.time?'Started at '+esc(e.time):'',MOODS[e.mood]?'Mood: '+MOODS[e.mood][1]:''].filter(Boolean).join(', ');
+  return `<article><h2>${fmt(e.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2>${about?`<p class="pm">${about}</p>`:''}${text(e.title).trim()?`<h3>${esc(e.title)}</h3>`:''}<div class="pb">${esc(e.body)}</div></article>`}).join('');
+ document.body.dataset.print='';
+ window.print()}
+
+/* ---------- Voice typing ---------- */
+function micState(on){const b=$('#mic');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Stop voice typing':'Start voice typing')}
+function stopVoice(){if(!rec)return;const r=rec;rec=null;r.abort();micState(false);$('#status').textContent='Saved'}
+function insertSpoken(said){
+ if(!said)return;
+ const box=$('#fb'),a=box.selectionStart,before=box.value.slice(0,a),gap=before&&!/\s$/.test(before)?' ':'';
+ box.setRangeText(gap+said,a,box.selectionEnd,'end');save()}
+function startVoice(){
+ if(!load('diary.voiceOk',false)){
+  if(!confirm('Voice typing uses your browser’s speech service, which may send your audio to the browser’s maker (Chrome sends it to Google). Turn it on?'))return;
+  store('diary.voiceOk',true)}
+ const r=new Speech();r.lang=S.voiceLang||navigator.language;r.continuous=true;r.interimResults=true;
+ r.onresult=ev=>{
+  if(r!==rec)return;let live='';
+  for(let i=ev.resultIndex;i<ev.results.length;i++){const res=ev.results[i];if(res.isFinal)insertSpoken(res[0].transcript.trim());else live+=res[0].transcript}
+  $('#status').textContent=live?'Hearing: '+live.slice(-30):'Listening…'};
+ r.onerror=ev=>{if(r!==rec||ev.error==='aborted')return;toast(ev.error==='not-allowed'?'Microphone access is blocked. Allow it in your browser settings.':ev.error==='no-speech'?'Nothing heard. Tap the mic to try again.':'Voice typing stopped: '+ev.error)};
+ r.onend=()=>{if(r!==rec)return;rec=null;micState(false);$('#status').textContent='Saved'};
+ try{r.start();rec=r;micState(true);$('#status').textContent='Listening…'}catch{toast('Could not start voice typing.')}}
+
+/* ---------- Monthly stats ---------- */
+function bars(list,label){
+ const max=Math.max(1,...list.map(i=>i.v));
+ return `<div class="bars" role="img" aria-label="${label}">${list.map(i=>`<span data-tip="${esc(i.tip)}" title="${esc(i.tip)}"><i style="height:${i.v?Math.max(3,i.v/max*100):0}%"></i></span>`).join('')}</div>`}
+const wordsIn=l=>l.reduce((s,e)=>s+words(e.body),0);
+const table=rows=>`<details><summary>Show as table</summary><table>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')||'<tr><td>No words yet</td></tr>'}</table></details>`;
+function monthStats(y,m){
+ const key=iso(new Date(y,m,1,12)).slice(0,7),mine=entries.filter(e=>text(e.date).startsWith(key));
+ const days=new Set(mine.map(e=>e.date)).size,total=wordsIn(mine),name=new Date(y,m,1).toLocaleDateString('en-GB',{month:'long'});
+ const daily=Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>{const k=`${key}-${String(i+1).padStart(2,'0')}`,v=wordsIn(mine.filter(e=>e.date===k));return {v,day:i+1,tip:`${i+1} ${name}: ${plural(v,'word')}`}});
+ const year=Array.from({length:12},(_,i)=>{const d=new Date(y,m-11+i,1,12),k=iso(d).slice(0,7),v=wordsIn(entries.filter(e=>text(e.date).startsWith(k)));return {v,short:d.toLocaleDateString('en-GB',{month:'narrow'}),long:d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}});
+ year.forEach(x=>x.tip=`${x.long}: ${plural(x.v,'word')}`);
+ const moods=[5,4,3,2,1].map(n=>[n,mine.filter(e=>String(e.mood)===String(n)).length]),most=Math.max(1,...moods.map(x=>x[1]));
+ return `<h2>${name} in numbers</h2>
+ <div class="panel pad totals"><div><b>${days}</b><span class="m">${days===1?'day':'days'} written</span></div><div><b>${total}</b><span class="m">${total===1?'word':'words'}</span></div><div><b>${days?Math.round(total/days):0}</b><span class="m">words a day written</span></div></div>
+ <h2>Words each day</h2><div class="panel pad"><div class="m">Busiest day: ${plural(Math.max(...daily.map(d=>d.v)),'word')}</div>${bars(daily,`Words written each day in ${name}`)}<div class="ticks"><span>1</span><span>${Math.ceil(daily.length/2)}</span><span>${daily.length}</span></div><div class="readout m">Tap a bar to see the day.</div>${table(daily.filter(d=>d.v).map(d=>[`${d.day} ${name}`,d.v]))}</div>
+ <h2>Mood</h2><div class="panel pad">${moods.some(x=>x[1])?moods.map(([n,c])=>`<div class="moodrow"><span>${MOODS[n][0]} ${MOODS[n][1]}</span><span><i style="width:${c/most*100}%"></i></span><span>${c}</span></div>`).join(''):'<div class="m">No moods recorded this month. Pick one at the top of any page.</div>'}</div>
+ <h2>Last 12 months</h2><div class="panel pad"><div class="m">Busiest month: ${plural(Math.max(...year.map(d=>d.v)),'word')}</div>${bars(year,'Words written in each of the last 12 months')}<div class="ticks each">${year.map(x=>`<span>${x.short}</span>`).join('')}</div><div class="readout m">Tap a bar to see the month.</div>${table(year.filter(d=>d.v).map(d=>[d.long,d.v]))}</div>`}
+
+function trashPanel(){
+ const l=liveTrash();
+ return `<h2>Trash</h2><div class="panel pad"><div class="m">Deleted pages stay on this device for ${TRASH_DAYS} days.</div>
+ <div class="row" style="margin-top:10px"><button data-act="trash">${showTrash?'Hide':'Show'} trash (${l.length})</button>${showTrash&&l.length?'<button data-act="empty" class="danger">Empty trash</button>':''}</div>
+ ${showTrash?l.map(e=>`<div class="set"><span class="txt"><strong>${esc(text(e.title).trim()||text(e.body).trim().split('\n')[0].slice(0,60)||'Untitled')}</strong><small>${fmt(e.date,{day:'numeric',month:'short',year:'numeric'})}, ${plural(Math.ceil(TRASH_DAYS-(Date.now()-e.trashedAt)/DAY),'day')} left</small></span><span class="row"><button data-restore="${+e.id}">Restore</button><button data-purge="${+e.id}" class="danger">Delete forever</button></span></div>`).join(''):''}</div>`}
+
+/* ---------- Views ---------- */
+function item(e){
+ const title=text(e.title).trim(),lines=text(e.body).trim().split('\n');
+ const head=title||lines[0].slice(0,70)||'Untitled',rest=(title?lines:lines.slice(1)).join(' ').trim();
+ return `<button class="item" data-id="${+e.id}"><span class="day"><b>${+text(e.date).slice(8)}</b><small>${fmt(e.date,{weekday:'short'})}</small></span><span class="txt"><strong>${esc(head)}</strong>${rest?`<span>${esc(rest.slice(0,160))}</span>`:''}<small>${fmt(e.date,{month:'long',year:'numeric'})}${e.fav?' ★':''}${MOODS[e.mood]?' '+MOODS[e.mood][0]:''}</small></span></button>`}
+const list=(l,none)=>l.length?`<div class="list">${sorted(l).map(item).join('')}</div>`:`<p class="empty">${none}</p>`;
 const opt=(v,t,s)=>`<option value="${esc(v)}" ${v===s?'selected':''}>${esc(t)}</option>`;
-function results(){const q=f.q.toLowerCase();const l=sorted(entries.filter(e=>(!q||((e.body||'')+' '+tagsOf(e).join(' ')).toLowerCase().includes(q))&&(!f.tag||tagsOf(e).includes(f.tag))&&(!f.month||e.date.startsWith(f.month))&&(!f.fav||e.fav)));if(f.sort==='old')l.reverse();return `<p class="m">${l.length} ${l.length===1?'page':'pages'}</p>`+(l.map(item).join('')||'<p class="m">No pages match. Clear the filters to see everything.</p>')}
+
+function results(){
+ const q=f.q.toLowerCase();
+ const l=sorted(entries.filter(e=>(!q||(text(e.title)+' '+text(e.body)+' '+tagsOf(e).join(' ')).toLowerCase().includes(q))&&(!f.tag||tagsOf(e).includes(f.tag))&&(!f.month||text(e.date).startsWith(f.month))&&(!f.fav||e.fav)));
+ if(f.sort==='old')l.reverse();
+ if(!l.length)return `<p class="empty">${entries.length?'No pages match. Clear the filters to see everything.':'No pages yet. Tap + to write your first one.'}</p>`;
+ const groups=new Map();for(const e of l){const k=text(e.date).slice(0,7);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e)}
+ return `<p class="m">${plural(l.length,'page')}</p>`+[...groups].map(([k,g])=>`<h3>${fmt(k+'-01',{month:'long',year:'numeric'})}</h3><div class="list">${g.map(item).join('')}</div>`).join('')}
+
+function yearGrid(y,t,done){
+ let out='';
+ for(let m=0;m<12;m++){let cells='';for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=iso(new Date(y,m,d,12));cells+=`<i class="${done.has(k)?'w':''} ${k===t?'t':''} ${k>t?'f':''}"></i>`}
+  out+=`<span>${new Date(y,m,1).toLocaleDateString('en-GB',{month:'short'})}</span><div>${cells}</div>`}
+ return `<div class="year">${out}</div>`}
+
+const switchRow=(k,t)=>`<div class="set"><span>${t}</span><input type="checkbox" data-s="${k}" aria-label="${t}" ${S[k]?'checked':''}></div>`;
+const selectRow=(k,t,o)=>`<div class="set"><span>${t}</span><select data-s="${k}" aria-label="${t}">${o.map(([v,l])=>opt(v,l,S[k])).join('')}</select></div>`;
+
+function cloudStatus(){
+ if(!cloudCfg.url||!cloudCfg.key)return 'Not set up yet. Your pages stay on this device only.';
+ if(!window.supabase)return 'Could not load the sync library. Check your connection and reload.';
+ if(cloudUser)return `Signed in as ${esc(cloudUser.email||cloudUser.id)}. ${esc(syncText)}`;
+ return 'Ready. Sign in or create an account to sync.'}
+
+function cloudPanel(){
+ const configured=cloudCfg.url&&cloudCfg.key;
+ return `<div class="panel pad"><div class="m" id="cloud-status">${cloudStatus()}</div>
+ ${cloudUser?'<div class="row" style="margin-top:12px"><button data-act="cloud-sync" class="pri">Sync now</button><button data-act="cloud-signout">Sign out</button></div>'
+ :configured?'<input id="cloud-email" class="field" type="email" autocomplete="email" placeholder="Email" aria-label="Cloud email"><input id="cloud-password" class="field" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" aria-label="Cloud password"><div class="row" style="margin-top:10px"><button data-act="cloud-signin" class="pri">Sign in</button><button data-act="cloud-signup">Create account</button></div>':''}
+ <details ${configured?'':'open'}><summary>Project settings</summary>
+  <input id="cloud-url" class="field" type="url" placeholder="Project URL (https://….supabase.co)" aria-label="Supabase project URL" value="${esc(cloudCfg.url)}">
+  <input id="cloud-key" class="field" type="password" placeholder="Publishable key" aria-label="Supabase publishable key" value="${esc(cloudCfg.key)}">
+  <div class="row" style="margin-top:10px"><button data-act="cloud-save">Save settings</button></div>
+ </details></div>`}
+
 const VIEWS={
-Today(){const now=new Date(),t=iso(now),y=now.getFullYear(),done=new Set(entries.map(e=>e.date));let dots='',n=0,i=0;for(const d=new Date(y,0,1,12);d.getFullYear()===y;d.setDate(d.getDate()+1),i++){const k=iso(d);if(done.has(k))n++;dots+=`<i class="${done.has(k)?'w':''} ${k===t?'t':''}" style="animation-delay:${i*2}ms"></i>`}
-const h=now.getHours();return `<span class="m">${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}${S.name?', '+esc(S.name):''}. It’s ${fmt(t,{weekday:'long'})}.</span><h1>${fmt(t,{day:'numeric',month:'long'})}</h1><p class="m">${entries.reduce((s,e)=>s+words(e.body),0)} words written</p>${S.dots?`<h2>Your ${y}: ${n} ${n===1?'day':'days'} written</h2><div id="dots">${dots}</div>`:''}${S.memories?`<h2>On this day</h2>${list(entries.filter(e=>e.date.slice(5)===t.slice(5)&&e.date<t),'Pages from this date in earlier years appear here.')}`:''}<h2>Latest pages</h2>${list(sorted(entries).slice(0,3),'Nothing yet. Tap + and start writing.')}`},
-Pages(){const tags=[...new Set(entries.flatMap(tagsOf))].sort(),months=[...new Set(entries.map(e=>e.date.slice(0,7)))].sort().reverse();return `<h1>Pages</h1><input data-f="q" type="search" placeholder="Search your writing" aria-label="Search" value="${esc(f.q)}" style="width:100%;margin:20px 0 8px"><div class="row"><select data-f="month" class="g" aria-label="Month">${opt('','Any month',f.month)}${months.map(m=>opt(m,fmt(m+'-01',{month:'long',year:'numeric'}),f.month)).join('')}</select><select data-f="tag" class="g" aria-label="Tag">${opt('','Any #tag',f.tag)}${tags.map(x=>opt(x,'#'+x,f.tag)).join('')}</select><select data-f="sort" class="g" aria-label="Order">${opt('new','Newest first',f.sort)}${opt('old','Oldest first',f.sort)}</select></div><div class="row" style="margin-top:8px"><button data-act="fav" class="${f.fav?'on':''}">★ Favourites</button><button data-act="clear">Clear filters</button></div><div id="res">${results()}</div>`},
-Calendar(){const y=month.getFullYear(),m=month.getMonth(),t=iso(new Date());let c=[...(S.monday?'MTWTFSS':'SMTWTFS')].map(d=>`<span class="m">${d}</span>`).join('')+'<span></span>'.repeat((new Date(y,m,1).getDay()+(S.monday?6:0))%7);for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=iso(new Date(y,m,d,12));c+=`<button data-day="${k}" class="${entries.some(e=>e.date===k)?'w':''} ${k===t?'t':''}" ${k>t?'disabled style="opacity:.3"':''} aria-label="${fmt(k,{day:'numeric',month:'long'})}">${d}</button>`}return `<div class="row"><button data-mo="-1" aria-label="Previous month">‹</button><h2 class="g" style="text-align:center;margin:0">${month.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h2><button data-mo="1" aria-label="Next month">›</button></div><div class="cal">${c}</div>`},
-Settings(){const row=(t,c)=>`<div class="set"><span>${t}</span>${c}</div>`,sel=(k,o)=>`<select data-s="${k}" aria-label="${k}">${o.map(([v,t])=>opt(v,t,S[k])).join('')}</select>`,tick=(k,t)=>row(t,`<input type="checkbox" data-s="${k}" aria-label="${t}" ${S[k]?'checked':''}>`);
-return `<h1>Settings</h1><h2>Appearance</h2>${row('Theme',sel('mode',[['dark','Dark'],['light','Light'],['auto','Match device']]))}${row('Accent colour',`<span class="row">${['#3fa66a','#4c8dff','#a47cf3','#e8739b','#e0a63a'].map((c,i)=>`<button class="sw ${S.accent===c?'sel':''}" data-c="${c}" style="background:${c}" aria-label="${['Green','Blue','Purple','Pink','Amber'][i]}"></button>`).join('')}</span>`)}${tick('motion','Animations')}
-<h2>Writing page</h2>${tick('sounds','Typing and interface sounds')}${row('Font',sel('font',[['serif','Serif'],['sans','Sans'],['mono','Typewriter']]))}${row('Text size',sel('size',[['16','Small'],['19','Medium'],['23','Large']]))}${row('Paper',sel('paper',[['lines','Ruled'],['dots','Dotted'],['blank','Blank']]))}
-<h2>Home and calendar</h2>${row('Your name',`<input data-s="name" value="${esc(S.name)}" aria-label="Your name" maxlength="30">`)}${tick('dots','Show year in dots')}${tick('memories','Show On this day')}${tick('monday','Week starts on Monday')}
-<h2>Privacy</h2><p class="m">The PIN keeps casual eyes out. It does not encrypt your writing.</p><div class="row"><input id="np" type="password" inputmode="numeric" placeholder="New PIN (4+ digits)" aria-label="New PIN" class="g"><button data-act="pin">Set PIN</button>${pin?'<button data-act="nopin">Remove PIN</button><button data-act="lock">Lock now</button>':''}</div>${pin?tick('autolock','Lock when I leave the tab'):''}
-<h2>Cloud sync</h2><p class="m" id="cloud-status">${cloudStatus()}</p><div class="row"><input id="cloud-url" type="url" placeholder="Supabase project URL" value="${esc(cloudCfg.url||'')}" aria-label="Supabase project URL" class="g"><input id="cloud-key" type="password" placeholder="Supabase anon/publishable key" value="${esc(cloudCfg.key||'')}" aria-label="Supabase key" class="g"></div><div class="row" style="margin-top:8px"><button data-act="cloud-save">Save cloud settings</button></div><div class="row" style="margin-top:8px"><input id="cloud-email" type="email" placeholder="Email" aria-label="Cloud email" class="g"><input id="cloud-password" type="password" placeholder="Password" aria-label="Cloud password" class="g"></div><div class="row" style="margin-top:8px">${cloudUser?'<button data-act="cloud-sync">Sync now</button><button data-act="cloud-signout">Sign out</button>':'<button data-act="cloud-signin" class="pri">Sign in</button><button data-act="cloud-signup">Create account</button>'}</div>
-<h2>Your data</h2><p class="m">Pages are saved in this browser and can be backed up or synced to your private cloud account.</p><div class="row"><button data-act="export">Export backup</button><button data-act="text">Export as text</button><button data-act="wipe">Erase all pages</button></div><p><label>Import backup <input type="file" id="imp" accept=".json"></label></p>`}
+Today(){
+ const now=new Date(),t=iso(now),y=now.getFullYear(),done=new Set(entries.map(e=>e.date)),h=now.getHours();
+ const today=sorted(entries.filter(e=>e.date===t))[0],n=[...done].filter(d=>text(d).startsWith(String(y))).length;
+ return `<span class="m">${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}${S.name?', '+esc(S.name):''}. It’s ${fmt(t,{weekday:'long'})}.</span>
+ <h1>${fmt(t,{day:'numeric',month:'long'})}</h1>
+ <span class="m">${plural(entries.length,'page')}, ${plural(entries.reduce((s,e)=>s+words(e.body),0),'word')} written</span>
+ ${backupNotice()}
+ <button class="slip" data-day="${t}"><strong>${today?'Continue today’s page':'Start today’s page'}</strong><span>${today?esc(text(today.body).slice(0,200)):'What happened, and how did it feel?'}</span></button>
+ ${S.dots?`<h2>Your ${y}: ${plural(n,'day')} written</h2>${yearGrid(y,t,done)}`:''}
+ ${S.memories?`<h2>On this day</h2>${list(entries.filter(e=>text(e.date).slice(5)===t.slice(5)&&e.date<t),'Pages from this date in earlier years appear here.')}`:''}
+ <h2>Latest pages</h2>${list(sorted(entries).slice(0,3),'Nothing yet. Tap + and start writing.')}`},
+Pages(){
+ const tags=[...new Set(entries.flatMap(tagsOf))].sort(),months=[...new Set(entries.map(e=>text(e.date).slice(0,7)))].sort().reverse();
+ return `<h1>Pages</h1><input data-f="q" type="search" placeholder="Search your writing" aria-label="Search" value="${esc(f.q)}" class="field">
+ <div class="filters"><select data-f="month" aria-label="Month">${opt('','Any month',f.month)}${months.map(m=>opt(m,fmt(m+'-01',{month:'short',year:'numeric'}),f.month)).join('')}</select><select data-f="tag" aria-label="Tag">${opt('','Any #tag',f.tag)}${tags.map(x=>opt(x,'#'+x,f.tag)).join('')}</select><select data-f="sort" aria-label="Order">${opt('new','Newest first',f.sort)}${opt('old','Oldest first',f.sort)}</select></div>
+ <div class="row"><button data-act="fav" class="${f.fav?'on':''}" aria-pressed="${f.fav}">★ Favourites</button><button data-act="clear">Clear filters</button></div><div id="res">${results()}</div>`},
+Calendar(){
+ const y=month.getFullYear(),m=month.getMonth(),t=iso(new Date());
+ let c=[...(S.monday?'MTWTFSS':'SMTWTFS')].map(d=>`<span class="m">${d}</span>`).join('')+'<span></span>'.repeat((new Date(y,m,1).getDay()+(S.monday?6:0))%7);
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=iso(new Date(y,m,d,12));c+=`<button data-day="${k}" class="${entries.some(e=>e.date===k)?'w':''} ${k===t?'t':''}" ${k>t?'disabled':''} aria-label="${fmt(k,{day:'numeric',month:'long'})}">${d}</button>`}
+ return `<div class="calhead"><button data-mo="-1" aria-label="Previous month">‹</button><h1>${month.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h1><button data-mo="1" aria-label="Next month">›</button></div><div class="cal">${c}</div><p class="m">Filled days have a page. Tap any day to read or write.</p>${monthStats(y,m)}`},
+Settings(){
+ return `<h1>Settings</h1>
+ <h2>Appearance</h2><div class="panel">${selectRow('mode','Theme',[['dark','Dark'],['light','Light'],['auto','Match device']])}
+  <div class="set"><span>Accent colour</span><span class="row">${['#3fa66a','#4c8dff','#a47cf3','#e8739b','#e0a63a'].map((c,i)=>`<button class="sw ${S.accent===c?'sel':''}" data-c="${c}" style="background:${c}" aria-label="${['Green','Blue','Purple','Pink','Amber'][i]}"></button>`).join('')}</span></div>${switchRow('motion','Animations')}</div>
+ <h2>Writing page</h2><div class="panel">${switchRow('sounds','Typing and interface sounds')}${selectRow('font','Font',[['serif','Serif'],['sans','Sans'],['mono','Typewriter']])}${selectRow('size','Text size',[['16','Small'],['19','Medium'],['23','Large']])}${selectRow('paper','Paper',[['lines','Ruled'],['dots','Dotted'],['blank','Blank']])}${Speech?selectRow('voiceLang','Voice typing language',[['','Device default'],['en-US','English (US)'],['en-GB','English (UK)'],['en-IN','English (India)'],['ne-NP','नेपाली'],['hi-IN','हिन्दी']]):''}</div>
+ <h2>Home and calendar</h2><div class="panel"><div class="set"><span>Your name</span><input data-s="name" value="${esc(S.name)}" aria-label="Your name" maxlength="30"></div>${switchRow('dots','Show year in dots')}${switchRow('memories','Show On this day')}${switchRow('monday','Week starts on Monday')}</div>
+ <h2>Privacy</h2><div class="panel pad"><div class="m">The PIN keeps casual eyes out. It does not encrypt your writing.</div><div class="row" style="margin-top:10px"><input id="np" type="password" inputmode="numeric" placeholder="New PIN (4+ digits)" aria-label="New PIN" class="g"><button data-act="pin">Set PIN</button>${pin?'<button data-act="nopin">Remove PIN</button><button data-act="lock">Lock now</button>':''}</div>${pin?switchRow('autolock','Lock when I leave the tab'):''}</div>
+ <h2>Cloud sync</h2>${cloudPanel()}
+ <h2>Your data</h2><div class="panel pad"><div class="m">Pages are saved in this browser. Export a backup now and then.</div><div class="row" style="margin-top:10px"><button data-act="export">Export backup</button><button data-act="text">Export as text</button><button data-act="wipe" class="danger">Delete all pages</button></div><p><label>Import backup <input type="file" id="imp" accept=".json"></label></p>${selectRow('remind','Backup reminder',[['7','Weekly'],['30','Monthly'],['0','Off']])}</div>
+ <h2>Print or save as PDF</h2><div class="panel pad"><div class="row"><select id="prange" class="g" aria-label="Which pages to print">${opt('','All pages','')}${[...new Set(entries.flatMap(e=>[text(e.date).slice(0,4),text(e.date).slice(0,7)]))].sort().reverse().map(k=>opt(k,k.length===4?'All of '+k:fmt(k+'-01',{month:'long',year:'numeric'}),'')).join('')}</select><button data-act="print">Print / PDF</button></div><div class="m" style="margin-top:8px">To make a PDF, choose “Save as PDF” in the print window.</div></div>
+ ${trashPanel()}`}
 };
-function render(anim){const a=$('#app');a.className='';a.innerHTML=VIEWS[tab]();if(anim){void a.offsetWidth;a.className='in'}const n=$('#nav');if(!n.children.length)n.innerHTML='<span id="pill"></span>'+Object.keys(VIEWS).map(k=>`<button data-tab="${k}">${k}</button>`).join('');for(const b of n.querySelectorAll('button')){const on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on){$('#pill').style.width=b.offsetWidth+'px';$('#pill').style.translate=b.offsetLeft+'px'}}}
-function meta(){$('#wc').textContent=words($('#fb').value)+' words. Type #word to tag.';$('#fav').textContent=cur.fav?'★':'☆';$('#del').hidden=!entries.some(e=>e.id===cur.id)}
-function openPage(e,date){const now=new Date();cur=e?{...e,title:''}:{id:Date.now(),date:date||iso(now),time:date&&date!==iso(now)?'':now.toTimeString().slice(0,5),title:'',body:'',tags:[],fav:false};$('#big').textContent=fmt(cur.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#time').textContent=cur.time?'Started at '+cur.time:'';$('#fb').value=cur.body;$('#status').textContent='Saves as you type';meta();$('#ed').showModal();$('#fb').focus();$('#fb').scrollTop=0}
-function save(){cur.title='';cur.body=$('#fb').value;cur.updatedAt=Date.now();const rest=entries.filter(e=>e.id!==cur.id),next=cur.body.trim()? [...rest,{...cur}]:rest;if(store('diary.entries',next)){entries=next;$('#status').textContent=cloudUser?'Saved locally · syncing':'Saved';meta();queueCloudSave(cur)}else $('#status').textContent='Not saved';meta()}
-$('#fb').oninput=()=>save();
 
-function cloudStatus(){if(!cloudCfg.url||!cloudCfg.key)return 'Cloud sync is not configured. Add the project URL and anon/publishable key, then create or sign in to an account.';if(cloudUser)return 'Connected as '+esc(cloudUser.email||cloudUser.id);return 'Cloud settings saved. Sign in or create a private account.'}
-function cloudReady(){if(!cloudCfg.url||!cloudCfg.key)return false;if(!window.supabase)return false;if(!supabaseClient)supabaseClient=window.supabase.createClient(cloudCfg.url,cloudCfg.key);return true}
-async function initCloud(){if(!cloudReady())return;const {data,error}=await supabaseClient.auth.getSession();if(error)return console.warn(error);cloudUser=data.session?.user||null;if(cloudUser)await cloudSync();render()}
-async function cloudAuth(mode){if(!cloudReady())return toast('Save your Supabase URL and key first.');const email=$('#cloud-email')?.value.trim(),password=$('#cloud-password')?.value;if(!email||password.length<6)return toast('Enter an email and a password with at least 6 characters.');cloudBusy=true;const action=mode==='signup'?supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.href}}):supabaseClient.auth.signInWithPassword({email,password});const {data,error}=await action;cloudBusy=false;if(error)return toast(error.message);cloudUser=data.user||data.session?.user||null;toast(mode==='signup'?'Account created. Check email if confirmation is required.':'Signed in');if(cloudUser)await cloudSync();render()}
-async function cloudSignOut(){if(!cloudReady())return;const {error}=await supabaseClient.auth.signOut();if(error)return toast(error.message);cloudUser=null;render();toast('Signed out')}
-function cloudRow(entry){return {id:String(entry.id),user_id:cloudUser.id,date:String(entry.date||''),title:String(entry.title||''),body:String(entry.body||''),tags:Array.isArray(entry.tags)?entry.tags:[],fav:!!entry.fav,deleted_at:null,updated_at:new Date(Number(entry.updatedAt)||Date.now()).toISOString()}}
-async function queueCloudSave(entry){if(!cloudReady()||!cloudUser)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudSave(entry),400)}
-async function cloudSave(entry){if(!cloudReady()||!cloudUser)return;const {error}=await supabaseClient.from('journal_entries').upsert(cloudRow(entry),{onConflict:'id'});if(error)toast('Cloud save failed: '+error.message)}
-async function cloudDelete(id,undoEntry){if(!cloudReady()||!cloudUser)return;const {error}=await supabaseClient.from('journal_entries').upsert({id:String(id),user_id:cloudUser.id,date:undoEntry?.date||'',title:'',body:'',tags:[],fav:false,deleted_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:'id'});if(error)toast('Cloud delete failed: '+error.message)}
-async function cloudWipe(rows){if(!cloudReady()||!cloudUser)return;const source=rows||entries;const tombstones=source.map(e=>({id:String(e.id),user_id:cloudUser.id,date:String(e.date||''),title:'',body:'',tags:[],fav:false,deleted_at:new Date().toISOString(),updated_at:new Date().toISOString()}));if(tombstones.length){const {error}=await supabaseClient.from('journal_entries').upsert(tombstones,{onConflict:'id'});if(error)toast('Cloud erase failed: '+error.message)}}
-async function cloudSync(){if(!cloudReady()||!cloudUser)return;cloudBusy=true;$('#status')&&( $('#status').textContent='Syncing cloud…');try{
- if(entries.length){const {error}=await supabaseClient.from('journal_entries').upsert(entries.map(cloudRow),{onConflict:'id'});if(error)throw error}
- const {data,error}=await supabaseClient.from('journal_entries').select('*').order('updated_at',{ascending:false});if(error)throw error;
- const remote=new Map((data||[]).map(r=>[String(r.id),r])),local=new Map(entries.map(e=>[String(e.id),e])),merged=new Map();
- const tombstones=new Set();
- for(const r of remote.values()){const l=local.get(r.id),lt=Number(l?.updatedAt||0),rt=Date.parse(r.updated_at||r.deleted_at||0);if(r.deleted_at){tombstones.add(r.id);continue}if(!l||rt>=lt)merged.set(r.id,{id:r.id.match(/^\d+$/)?Number(r.id):r.id,date:r.date,title:r.title||'',body:r.body||'',tags:Array.isArray(r.tags)?r.tags:[],fav:!!r.fav,updatedAt:rt})}
- for(const l of local.values())if(!remote.has(String(l.id)))merged.set(String(l.id),l);
- entries=[...merged.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id)));store('diary.entries',entries);render();
- toast('Cloud sync complete');
-}catch(error){console.warn(error);toast('Cloud sync failed: '+(error.message||error))}
-finally{cloudBusy=false}}
+const ICONS={
+ Today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/>',
+ Pages:'<path d="M12 6C10 4 7 4 3 5v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zM12 6v14"/>',
+ Calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ Settings:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'};
 
+function render(){
+ $('#app').innerHTML=VIEWS[tab]();
+ $('#fab').hidden=tab==='Settings';
+ const n=$('#nav');
+ if(!n.children.length)n.innerHTML=Object.keys(VIEWS).map(k=>`<button data-tab="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${k}</button>`).join('');
+ for(const b of n.children){const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')}
+}
+
+/* ---------- Editor ---------- */
+function meta(){$('#wc').textContent=plural(words($('#fb').value),'word')+'. Type #word to tag.';$('#fav').textContent=cur.fav?'★':'☆';$('#del').hidden=!entries.some(e=>e.id===cur.id);for(const b of $('#moods').children)b.setAttribute('aria-pressed',b.dataset.mood===String(cur.mood))}
+function openPage(e,date){
+ const now=new Date();
+ opened=e?{...e}:null;$('#mic').hidden=!Speech;
+ cur=e?{...e}:{id:Date.now(),date:date||iso(now),time:date&&date!==iso(now)?'':now.toTimeString().slice(0,5),title:'',body:'',tags:[],fav:false};
+ $('#big').textContent=fmt(cur.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ $('#ptitle').textContent=text(cur.title);$('#ptitle').hidden=!text(cur.title).trim();
+ $('#time').textContent=cur.time?'Started at '+cur.time:'';
+ $('#fb').value=text(cur.body);$('#status').textContent='Saves as you type';meta();$('#ed').showModal();$('#fb').focus();$('#fb').scrollTop=0}
+function save(){
+ cur.body=$('#fb').value;cur.updatedAt=Date.now();
+ const had=entries.some(e=>e.id===cur.id),keep=!!(cur.body.trim()||text(cur.title).trim()||cur.mood);
+ const rest=entries.filter(e=>e.id!==cur.id),next=keep?[...rest,{...cur}]:rest;
+ if(store('diary.entries',next)){
+  entries=next;
+  if(keep){unforget(cur.id);untrash([cur.id])}
+  else if(had){forget(cur);if(opened&&(text(opened.body).trim()||opened.mood))addTrash([opened],Date.now())}
+  $('#status').textContent='Saved';queueSync();
+ }else $('#status').textContent='Not saved';
+ meta()}
+
+/* ---------- Cloud sync ---------- */
+const stamp=e=>Number(e.updatedAt)||Number(e.id)||1;
+const keepSyncData=()=>{store('diary.deleted',deleted);store('diary.syncState',syncState)};
+function forget(e){if(cloudUser||syncState.seen[e.id]!==undefined){deleted[e.id]={at:Date.now(),date:e.date};store('diary.deleted',deleted)}}
+function unforget(id){if(deleted[id]){delete deleted[id];store('diary.deleted',deleted)}}
+
+const toRow=e=>({id:String(e.id),user_id:cloudUser.id,date:text(e.date),title:text(e.title),body:text(e.body),tags:Array.isArray(e.tags)?e.tags:[],fav:!!e.fav,time:text(e.time),mood:text(e.mood),deleted_at:null,updated_at:new Date(stamp(e)).toISOString()});
+const tombstone=([id,d])=>({id,user_id:cloudUser.id,date:text(d.date),title:'',body:'',tags:[],fav:false,time:'',mood:'',deleted_at:new Date(d.at).toISOString(),updated_at:new Date(d.at).toISOString()});
+const fromRow=(r,mine={})=>({...mine,id:mine.id??Number(r.id),date:r.date,title:r.title||'',body:r.body||'',tags:Array.isArray(r.tags)?r.tags:[],fav:!!r.fav,time:r.time||mine.time||'',mood:r.mood??mine.mood??'',updatedAt:Date.parse(r.updated_at)});
+
+/* Merge cloud rows into this device. If a page changed in BOTH places, keep both. */
+function merge(rows){
+ const map=new Map(entries.map(e=>[String(e.id),e])),removed=[];let copies=0;
+ for(const r of rows){
+  const id=String(r.id),theirTime=Date.parse(r.updated_at),mine=map.get(id),gone=deleted[id];
+  if(gone){if(gone.at>=theirTime)continue;delete deleted[id]}
+  const edited=mine&&stamp(mine)!==syncState.seen[id];
+  syncState.seen[id]=theirTime;
+  if(!mine){if(!r.deleted_at)map.set(id,fromRow(r));continue}
+  if(r.deleted_at){if(!(edited&&stamp(mine)>theirTime)){map.delete(id);removed.push({...mine,trashedAt:theirTime})}continue}
+  const theirs=fromRow(r,mine),takeTheirs=!edited||theirTime>=stamp(mine);
+  if(edited&&(theirs.body!==text(mine.body)||theirs.title!==text(mine.title))){
+   let copyId=Date.now()+copies;while(map.has(String(copyId)))copyId++;
+   map.set(String(copyId),{...(takeTheirs?mine:theirs),id:copyId,updatedAt:Date.now()});copies++}
+  if(takeTheirs)map.set(id,theirs)
+ }
+ return {next:[...map.values()],copies,removed}}
+
+function setSync(t){
+ syncText=t;const chip=$('#sync');chip.hidden=!cloudUser;chip.textContent=t||'Cloud on';
+ if($('#cloud-status'))$('#cloud-status').innerHTML=cloudStatus();
+ if($('#ed').open&&cloudUser)$('#status').textContent='Saved. '+t}
+
+function cloudReady(){
+ if(!cloudCfg.url||!cloudCfg.key||!window.supabase)return false;
+ try{client=client||window.supabase.createClient(cloudCfg.url,cloudCfg.key);return true}catch(error){console.warn(error);return false}}
+
+function queueSync(){if(!cloudUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(cloudSync,1500)}
+
+async function cloudSync(){
+ clearTimeout(syncTimer);
+ if(!cloudUser||!cloudReady())return;
+ if(syncing){syncAgain=true;return}
+ if(!navigator.onLine)return setSync('Offline. Will sync later.');
+ syncing=true;setSync('Syncing…');
+ const uid=cloudUser.id,owner=uid+'@'+cloudCfg.url;
+ try{
+  if(syncState.owner!==owner){
+   if(syncState.owner){
+    if(entries.length&&!confirm('The pages on this device were synced with a different account. Copy them into this account too?')){await cloudSignOut();return}
+    deleted={}}
+   syncState={owner,seen:{}};
+  }
+  const heads=[];
+  for(let from=0;;from+=1000){const {data,error}=await client.from(TABLE).select('id,updated_at').order('id').range(from,from+999);if(error)throw error;heads.push(...data);if(data.length<1000)break}
+  const inCloud=new Set(heads.map(h=>String(h.id)));
+  for(const id of Object.keys(syncState.seen))if(!inCloud.has(id))delete syncState.seen[id];
+  const changed=heads.filter(h=>syncState.seen[h.id]!==Date.parse(h.updated_at)).map(h=>h.id),rows=[];
+  for(let i=0;i<changed.length;i+=100){const {data,error}=await client.from(TABLE).select('*').in('id',changed.slice(i,i+100));if(error)throw error;rows.push(...data)}
+  if(cloudUser?.id!==uid)return;
+  if(rows.length){
+   const before=JSON.stringify(syncState.seen),{next,copies,removed}=merge(rows);
+   if(!store('diary.entries',next)){syncState.seen=JSON.parse(before);throw new Error('Storage is full')}
+   entries=next;if(removed.length)addTrash(removed);keepSyncData();refreshScreen();
+   if(copies)toast('A page was edited in two places, so both versions were kept.')
+  }
+  const out=[...entries.filter(e=>syncState.seen[e.id]!==stamp(e)).map(toRow),...Object.entries(deleted).map(tombstone)];
+  for(let i=0;i<out.length;i+=100){
+   const chunk=out.slice(i,i+100),{error}=await client.from(TABLE).upsert(chunk,{onConflict:'user_id,id'});if(error)throw error;
+   for(const r of chunk){const t=Date.parse(r.updated_at);syncState.seen[r.id]=t;if(r.deleted_at&&deleted[r.id]?.at===t)delete deleted[r.id]}
+   keepSyncData()
+  }
+  keepSyncData();setSync('Synced')
+ }catch(error){console.warn(error);setSync('Sync failed');toast('Sync failed: '+(error.message||error))}
+ finally{syncing=false;if(syncAgain){syncAgain=false;queueSync()}}}
+
+/* Show synced changes without interrupting whatever is being typed */
+function refreshScreen(){
+ if($('#ed').open&&cur){
+  const fresh=entries.find(e=>e.id===cur.id);
+  if(fresh){cur={...fresh};const box=$('#fb');if(box.value!==text(fresh.body)){const at=box.selectionStart;box.value=text(fresh.body);box.setSelectionRange(at,at)}meta()}
+ }
+ if(!document.activeElement?.matches('#app input,#app select'))render()}
+
+async function initCloud(){
+ if(!cloudReady())return;
+ const {data,error}=await client.auth.getSession();if(error)return console.warn(error);
+ cloudUser=data.session?.user||null;setSync('');
+ if(cloudUser){if(tab==='Settings')render();await cloudSync()}}
+
+async function cloudAuth(mode){
+ if(!cloudReady())return toast('Save your project URL and key first.');
+ const email=$('#cloud-email')?.value.trim(),password=$('#cloud-password')?.value||'';
+ if(!email||password.length<6)return toast('Enter your email and a password of 6 or more characters.');
+ const {data,error}=mode==='signup'
+  ?await client.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}})
+  :await client.auth.signInWithPassword({email,password});
+ if(error)return toast(error.message);
+ cloudUser=data.session?.user||null;
+ if(!cloudUser)return toast('Check your email to confirm the account, then sign in.');
+ setSync('');render();await cloudSync()}
+
+async function cloudSignOut(){
+ if(!client)return;
+ const {error}=await client.auth.signOut();if(error)return toast(error.message);
+ cloudUser=null;setSync('');render();toast('Signed out. Pages stay on this device.')}
+
+function isSecretKey(key){
+ if(key.startsWith('sb_secret_'))return true;
+ try{return JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch{return false}}
+
+function saveCloudSettings(){
+ const url=$('#cloud-url').value.trim().replace(/\/(rest\/v1)?\/?$/,''),key=$('#cloud-key').value.trim();
+ if(!/^https:\/\//.test(url)||!key)return toast('Enter the project URL (https://…) and the publishable key.');
+ if(isSecretKey(key))return toast('That is a secret key. Use the publishable key instead.');
+ cloudCfg.url=url;cloudCfg.key=key;store('diary.cloud',cloudCfg);client=null;cloudUser=null;setSync('');initCloud();render();toast('Cloud settings saved')}
+
+/* ---------- Actions ---------- */
+$('#fb').oninput=save;
+$('#moods').innerHTML=Object.entries(MOODS).map(([n,[face,label]])=>`<button data-mood="${n}" aria-label="Mood: ${label}" title="${label}" aria-pressed="false">${face}</button>`).join('');
+$('#moods').onclick=e=>{const m=e.target.closest('button')?.dataset.mood;if(!m)return;cur.mood=String(cur.mood)===m?'':m;save()};
+$('#mic').onclick=()=>rec?stopVoice():startVoice();
+$('#pr').onclick=()=>{stopVoice();printPages([{...cur,body:$('#fb').value}])};
 $('#fav').onclick=()=>{cur.fav=!cur.fav;save()};
-function leave(){const d=$('#ed');if(!S.motion)return d.close();d.classList.add('out');setTimeout(()=>{d.close();d.classList.remove('out')},270)}
+function leave(){stopVoice();const d=$('#ed');if(!S.motion)return d.close();d.classList.add('out');setTimeout(()=>{d.close();d.classList.remove('out')},200)}
 $('#close').onclick=leave;$('#ed').oncancel=e=>{e.preventDefault();leave()};
-$('#ed').onclose=()=>render(1);
-$('#del').onclick=()=>{const gone={...cur},next=entries.filter(e=>e.id!==gone.id);if(!store('diary.entries',next))return;entries=next;cloudDelete(gone.id,gone);$('#ed').close();toast('Page deleted',()=>restore([gone]))};
-function restore(l){const next=[...new Map([...entries,...l].map(e=>[e.id,e])).values()];if(store('diary.entries',next)){entries=next;render();for(const entry of l)queueCloudSave(entry)}}
-async function give(data,filename){if(downloads){try{await downloads.save({filename,data})}catch{toast('Export cancelled')}}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click()}}
-$('#fab').onclick=()=>openPage();
-$('#nav').onclick=e=>{const t=e.target.dataset.tab;if(t){tab=t;render(1);scrollTo(0,0)}};
-$('#app').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-if(d.id)openPage(entries.find(x=>x.id===+d.id));
-if(d.day){const l=sorted(entries.filter(x=>x.date===d.day));l.length?openPage(l[0]):openPage(null,d.day)}
-if(d.mo){month=new Date(month.getFullYear(),month.getMonth()+ +d.mo,1);render(1)}
-if(d.act==='fav'){f.fav=!f.fav;render()}
-if(d.act==='clear'){f=blank();render()}
-if(d.c){S.accent=d.c;store('diary.settings',S);apply();render()}
-if(d.act==='export')give(JSON.stringify(entries),'diary-backup-'+iso(new Date())+'.json');
-if(d.act==='text')give(sorted(entries).map(e=>e.date+'\n\n'+e.body).join('\n\n---\n\n'),'diary-'+iso(new Date())+'.txt');
-if(d.act==='wipe'){if(!entries.length)return toast('There are no pages to erase.');if(b.textContent!=='Tap again to erase')return b.textContent='Tap again to erase';const all=entries;if(store('diary.entries',[])){entries=[];cloudWipe(all);render();toast('All pages erased',()=>restore(all))}}
-if(d.act==='cloud-save'){const url=$('#cloud-url')?.value.trim().replace(/\/$/,''),key=$('#cloud-key')?.value.trim();if(!url||!key)return toast('Enter both the Supabase URL and key.');cloudCfg.url=url;cloudCfg.key=key;store('diary.cloud',cloudCfg);supabaseClient=null;cloudUser=null;initCloud();render();toast('Cloud settings saved')}
-if(d.act==='cloud-signin')cloudAuth('signin');
-if(d.act==='cloud-signup')cloudAuth('signup');
-if(d.act==='cloud-signout')cloudSignOut();
-if(d.act==='cloud-sync')cloudSync();
-if(d.act==='pin'){const v=$('#np').value;if(!/^\d{4,}$/.test(v))return toast('Use at least 4 digits.');if(store('diary.pin',v)){pin=v;render();toast('PIN set')}}
-if(d.act==='nopin'){if(store('diary.pin',null)){pin=null;render();toast('PIN removed')}}
-if(d.act==='lock')lock()};
-$('#app').oninput=e=>{const k=e.target.dataset.f;if(k){f[k]=e.target.value;$('#res').innerHTML=results()}};
-$('#app').onchange=async e=>{const t=e.target,k=t.dataset.s;if(k){S[k]=t.type==='checkbox'?t.checked:t.value;store('diary.settings',S);apply();return}if(t.id!=='imp')return;try{const ok=JSON.parse(await e.target.files[0].text()).filter(x=>+x.id&&/^\d{4}-\d\d-\d\d$/.test(x.date)).map(x=>({...x,id:+x.id,title:String(x.title||''),body:String(x.body||''),tags:Array.isArray(x.tags)?x.tags.map(String):[],fav:!!x.fav,updatedAt:Number(x.updatedAt)||Date.now()}));const next=[...new Map([...entries,...ok].map(x=>[x.id,x])).values()];if(store('diary.entries',next)){entries=next;render(1);toast(ok.length+' pages imported');if(cloudUser)cloudSync()}}catch{toast('That is not a diary backup file.')}};
-function lock(){$('#lock').hidden=false;$('#app').inert=$('#nav').inert=$('#fab').inert=true}
-$('#unlock').onclick=()=>{if($('#pin').value!==pin)return toast('Wrong PIN');$('#pin').value='';$('#lock').hidden=true;$('#app').inert=$('#nav').inert=$('#fab').inert=false};
-$('#pin').onkeydown=e=>{if(e.key==='Enter')$('#unlock').click()};
-document.onvisibilitychange=()=>{if(document.hidden&&pin&&S.autolock){$('#ed').close();lock()}};
-render(1);initCloud();if(pin)lock();
+$('#ed').onclose=()=>{stopVoice();render();cloudSync()};
+$('#del').onclick=()=>{stopVoice();const gone={...cur};if(!removeToTrash([gone]))return;forget(gone);$('#ed').close();toast('Moved to trash',()=>restore([gone]))};
+function restore(l){
+ const back=l.map(({trashedAt,...e})=>({...e,updatedAt:Date.now()}));
+ const next=[...new Map([...entries,...back].map(e=>[e.id,e])).values()];
+ if(store('diary.entries',next)){entries=next;back.forEach(e=>unforget(e.id));untrash(back.map(e=>e.id));render();queueSync()}}
+function give(data,filename){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
-</script>
-<script>
-window.addEventListener('load',()=>{
- const splash=document.getElementById('splash');
- setTimeout(()=>{splash.classList.add('done');setTimeout(()=>splash.remove(),400)},650);
- if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
+$('#fab').onclick=()=>openPage();
+$('#sync').onclick=cloudSync;
+$('#nav').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t){tab=t;render();scrollTo(0,0)}};
+function showTip(e){const tip=e.target.closest('[data-tip]');if(tip)tip.closest('.panel').querySelector('.readout').textContent=tip.dataset.tip}
+$('#app').onpointerover=showTip;
+$('#app').onclick=e=>{showTip(e);const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.id)openPage(entries.find(x=>+x.id===+d.id));
+ if(d.day){const l=sorted(entries.filter(x=>x.date===d.day));l.length?openPage(l[0]):openPage(null,d.day)}
+ if(d.mo){month=new Date(month.getFullYear(),month.getMonth()+ +d.mo,1);render()}
+ if(d.act==='fav'){f.fav=!f.fav;render()}
+ if(d.act==='clear'){f=blank();render()}
+ if(d.c){S.accent=d.c;store('diary.settings',S);apply();render()}
+ if(d.act==='export'){give(JSON.stringify(entries),'diary-backup-'+iso(new Date())+'.json');store('diary.lastBackup',Date.now());render()}
+ if(d.act==='snooze'){store('diary.snooze',Date.now()+3*DAY);render()}
+ if(d.act==='print'){const k=$('#prange').value;printPages(entries.filter(x=>text(x.date).startsWith(k)))}
+ if(d.act==='trash'){showTrash=!showTrash;render()}
+ if(d.restore){const x=trash.find(t=>+t.id===+d.restore);if(x){restore([x]);toast('Page restored')}}
+ if(d.purge){if(b.textContent!=='Tap again')return b.textContent='Tap again';const x=trash.find(t=>+t.id===+d.purge);untrash([d.purge]);if(x)forget(x);keepSyncData();render();queueSync()}
+ if(d.act==='empty'){if(b.textContent!=='Tap again to empty')return b.textContent='Tap again to empty';const purged=liveTrash();if(setTrash([])){purged.forEach(forget);keepSyncData();render();queueSync()}}
+ if(d.act==='text')give(sorted(entries).map(e=>e.date+'\n\n'+(MOODS[e.mood]?'Mood: '+MOODS[e.mood][1]+'\n\n':'')+(e.title?e.title+'\n\n':'')+text(e.body)).join('\n\n---\n\n'),'diary-'+iso(new Date())+'.txt');
+ if(d.act==='wipe'){
+  if(!entries.length)return toast('There are no pages to delete.');
+  const confirmText=cloudUser?'Tap again: trash all, and remove from cloud':'Tap again to move all to trash';
+  if(b.textContent!==confirmText)return b.textContent=confirmText;
+  const all=entries;
+  if(removeToTrash(all)){if(cloudUser)all.forEach(forget);else syncState.seen={};keepSyncData();render();queueSync();toast('All pages moved to trash',()=>restore(all))}}
+ if(d.act==='cloud-save')saveCloudSettings();
+ if(d.act==='cloud-signin')cloudAuth('signin');
+ if(d.act==='cloud-signup')cloudAuth('signup');
+ if(d.act==='cloud-signout')cloudSignOut();
+ if(d.act==='cloud-sync')cloudSync();
+ if(d.act==='pin'){const v=$('#np').value;if(!/^\d{4,}$/.test(v))return toast('Use at least 4 digits.');if(store('diary.pin',v)){pin=v;render();toast('PIN set')}}
+ if(d.act==='nopin'){if(store('diary.pin',null)){pin=null;render();toast('PIN removed')}}
+ if(d.act==='lock')lock()};
+$('#app').oninput=e=>{const k=e.target.dataset.f;if(k){f[k]=e.target.value;$('#res').innerHTML=results()}};
+$('#app').onchange=async e=>{const t=e.target,k=t.dataset.s;
+ if(k){S[k]=t.type==='checkbox'?t.checked:t.value;store('diary.settings',S);apply();return}
+ if(t.id!=='imp')return;
+ try{
+  const now=Date.now(),have=new Map(entries.map(x=>[x.id,x]));
+  const ok=JSON.parse(await t.files[0].text()).filter(x=>+x.id&&/^\d{4}-\d\d-\d\d$/.test(x.date)).map(x=>{
+   const p={...x,id:+x.id,title:text(x.title),body:text(x.body),tags:Array.isArray(x.tags)?x.tags.map(String):[],fav:!!x.fav};
+   delete p.trashedAt;if(p.mood!==undefined)p.mood=MOODS[p.mood]?String(p.mood):'';
+   if(have.get(p.id)?.body!==p.body||text(have.get(p.id)?.mood)!==text(p.mood))p.updatedAt=now;
+   return p});
+  const next=[...new Map([...entries,...ok].map(x=>[x.id,x])).values()];
+  if(store('diary.entries',next)){entries=next;ok.forEach(x=>unforget(x.id));untrash(ok.map(x=>x.id));render();toast(plural(ok.length,'page')+' imported');queueSync()}
+ }catch{toast('That is not a diary backup file.')}
+ t.value=''};
+
+function lock(){stopVoice();$('#print').innerHTML='';document.body.dataset.print='';$('#lock').hidden=false;document.querySelector('main').inert=$('#nav').inert=$('#fab').inert=true}
+$('#unlock').onclick=()=>{if($('#pin').value!==pin)return toast('Wrong PIN');$('#pin').value='';delete document.body.dataset.print;$('#lock').hidden=true;document.querySelector('main').inert=$('#nav').inert=$('#fab').inert=false};
+$('#pin').onkeydown=e=>{if(e.key==='Enter')$('#unlock').click()};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){stopVoice();if(pin&&S.autolock){$('#ed').close();lock()}}
+ cloudSync()});
+addEventListener('online',cloudSync);
+/* Another tab of the journal saved something: pick it up instead of overwriting it */
+addEventListener('storage',e=>{
+ if(e.key==='diary.trash')trash=load('diary.trash',[]);
+ if(e.key==='diary.deleted')deleted=load('diary.deleted',{});
+ if(e.key==='diary.syncState')syncState=load('diary.syncState',{owner:'',seen:{}});
+ if(e.key==='diary.entries'){entries=load('diary.entries',[]);refreshScreen()}});
+
+render();if(pin)lock();initCloud();
+
+addEventListener('load',()=>{
+ const splash=$('#splash');
+ setTimeout(()=>{splash.classList.add('done');setTimeout(()=>splash.remove(),300)},400);
+ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 });
 </script>
 </body>
