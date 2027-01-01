@@ -145,7 +145,7 @@ input[type=file]{max-width:100%}
 <script>
 /* Optional: paste your Supabase details here once, so you don't type them on every device.
    Use ONLY the publishable (or legacy "anon") key. Never the secret / service_role key. */
-const CLOUD_DEFAULT={url:'',key:''};
+const CLOUD_DEFAULT={url:'https://vzombocruwbyftepvahz.supabase.co',key:'sb_publishable_zO5sKPnJONnd-3ebSm1ZNA_2ro_wBYt'};
 
 const $=s=>document.querySelector(s);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -159,7 +159,8 @@ let S={...DEF,...load('diary.settings',{})};
 
 /* New keys, used only by cloud sync */
 const savedCfg=load('diary.cloud',{});
-const cloudCfg={url:savedCfg.url||CLOUD_DEFAULT.url,key:savedCfg.key||CLOUD_DEFAULT.key};
+const builtIn=!!(CLOUD_DEFAULT.url&&CLOUD_DEFAULT.key);
+const cloudCfg=builtIn?{...CLOUD_DEFAULT}:{url:savedCfg.url||'',key:savedCfg.key||''};
 let deleted=load('diary.deleted',{});                       // pages deleted here, not yet sent
 let syncState=load('diary.syncState',{owner:'',seen:{}});   // last cloud version of each page
 let client=null,cloudUser=null,syncing=false,syncAgain=false,syncTimer=null,syncText='';
@@ -336,7 +337,7 @@ function cloudPanel(){
  return `<div class="panel pad"><div class="m" id="cloud-status">${cloudStatus()}</div>
  ${cloudUser?'<div class="row" style="margin-top:12px"><button data-act="cloud-sync" class="pri">Sync now</button><button data-act="cloud-signout">Sign out</button></div>'
  :configured?'<input id="cloud-email" class="field" type="email" autocomplete="email" placeholder="Email" aria-label="Cloud email"><input id="cloud-password" class="field" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" aria-label="Cloud password"><div class="row" style="margin-top:10px"><button data-act="cloud-signin" class="pri">Sign in</button><button data-act="cloud-signup">Create account</button></div>':''}
- <details ${configured?'':'open'}><summary>Project settings</summary>
+ <details ${configured?'':'open'} ${builtIn?'hidden':''}><summary>Project settings</summary>
   <input id="cloud-url" class="field" type="url" placeholder="Project URL (https://….supabase.co)" aria-label="Supabase project URL" value="${esc(cloudCfg.url)}">
   <input id="cloud-key" class="field" type="password" placeholder="Publishable key" aria-label="Supabase publishable key" value="${esc(cloudCfg.key)}">
   <div class="row" style="margin-top:10px"><button data-act="cloud-save">Save settings</button></div>
